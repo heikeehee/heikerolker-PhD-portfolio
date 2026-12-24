@@ -2,8 +2,8 @@
 # impute/animals.R
 # PURPOSE: Apply animal feed requirement assumptions to estimate feed intake
 #          per livestock type, using reported feeding practices as an allocation key
-# INPUT:   clean/wa.rds          — carcass breakdown (from clean/animals.R)
-#          clean/feed_short.rds  — reported feeding practice per hh-animal type
+# INPUT:   impute/wa.rds         — carcass breakdown (from reference data)
+#          clean/feed_short.rds  — raw reported feeding practices
 # OUTPUT:  data/processed/impute/mass_animals.rds
 #
 # ASSUMPTIONS:
@@ -27,7 +27,7 @@
 #   7. Fish, honey, and other non-standard livestock: excluded from feed estimation
 #      — insufficient reference data.
 #
-# ADDITIONAL ASSUMPTIONS (from clean/animals.R — documented here as canonical source):
+# ADDITIONAL ASSUMPTIONS (documented here as the canonical source):
 #   A10. Carcass breakdown coefficients: see Section below
 #   A11. Tethering → feed2 replacement: see Section below
 #
@@ -117,8 +117,68 @@ feeds <- upData(feeds, labels = .q(
 # STEP 2: LOAD CLEANED DATA
 # =============================================================================
 
-wa <- readRDS(here::here("data", "processed", "01", "clean", "wa.rds"))
+animals_sub <- readRDS(here::here("data", "processed", "01", "clean", "animals_fin.rds"))
+# =============================================================================
+# SECTION 2: CARCASS BREAKDOWN (reference data from breakdown.xlsx)
+# Applies component fractions (meat, offal, hides, waste) to slaughter weights
+# ⚠️ CROSS-SECTION DEPENDENCY
+# This script uses breakdown.xlsx (raw$ref$breakdown) loaded in 01_load_raw.R.
+# breakdown.xlsx is a reference dataset, not a survey section — loading is
+# handled centrally in 01_load_raw.R and does not require restructuring.
+# Retained here as the breakdown coefficients are applied to this section's data.
+# 🚩 FLAG [CROSS-SECTION]: breakdown.xlsx from raw$ref — confirm source in 01_load_raw.R
+# =============================================================================
+
+wa <- copy(animals_sub)
+
+# TIER 2: Reference-based carcass component coefficients.
+breakdown <- raw$ref$breakdown
+setDT(breakdown)
+
+breakdown[, `:=` (
+  waste = `Bone meal` + Bloodmeal + `Meat & bonemeal`,
+  offal = Offals + Fat
+)]
+
+breakdown <- breakdown %>% filter(animal != "Beef")  # Beef handled separately in @Opio.2013
+breakdown <- breakdown[, .(
+  type, meat = `Raw meat`, waste, offal, hides = `Feather meal/hides`, fcr = FCR_A16, ew = EW_A16
+)]
+
+# Balance breakdown to 1.0 (residual allocated to waste)
+breakdown <- breakdown %>%
+  mutate(waste = waste + (1 - meat - waste - hides - offal))
+
+wa <- breakdown[wa, on = "type"]
+
+wa <- upData(wa,
+  meat     = meat     * cons_weight,
+  offal    = offal    * cons_weight,
+  hides    = hides    * cons_weight,
+  inedible = waste    * cons_weight,
+  ew       = sl_weight * ew,    # total edible weight of all slaughtered animals
+  need     = ew * fcr,          # DM feed needed to produce ew (used in impute/animals.R)
+  labels = .q(
+    meat     = "Edible quantity of slaughtered animals",
+    inedible = "Waste material",
+    offal    = "All offal and other edible co-products",
+    hides    = "Estimated weight of skin and hides",
+    ew       = "Edible weight of all animals slaughtered",
+    need     = "kg DM needed to produce EW"
+  ),
+  units = .q(
+    meat     = kg,
+    inedible = kg
+  ),
+  drop = .q(waste, fcr, bot, top, topown)
+)
+
+saveRDS(wa, here::here("data", "processed", "01", "impute", "wa.rds"), compress = TRUE)
+
+wa <- readRDS(here::here("data", "processed", "01", "impute", "wa.rds"))
 f  <- readRDS(here::here("data", "processed", "01", "clean", "feed_short.rds"))
+f[, feed1 := ifelse(feed1 == "tethering" & !is.na(feed2), feed2, feed1)]
+saveRDS(f, here::here("data", "processed", "01", "impute", "feed_short.rds"), compress = TRUE)
 
 # =============================================================================
 # STEP 3: MERGE FEEDING PRACTICE WITH CARCASS DATA AND APPLY FEED FACTORS
@@ -177,7 +237,7 @@ message("impute/animals.R: feed imputation complete. ",
         nrow(mass_animals), " animal records processed.")
 
 # =============================================================================
-# ASSUMPTIONS REGISTRY — sourced from clean/animals.R
+# ASSUMPTIONS REGISTRY — canonical reference-based and survey-reconciliation rules
 # =============================================================================
 
 # --- ASSUMPTION A10: Carcass breakdown coefficients ---
@@ -189,7 +249,7 @@ message("impute/animals.R: feed imputation complete. ",
 #   and feed conversion ratio (FCR_A16).
 #   Coefficients loaded from data/reference/breakdown.xlsx via raw$ref$breakdown.
 #   Note: Beef cattle excluded from breakdown.xlsx (handled via @Opio.2013 separately).
-# Applied in: clean/animals.R — Section 2 (carcass breakdown), breakdown table join
+# Applied in: impute/animals.R — Tier 2 carcass breakdown
 # Sensitivity: Particularly uncertain: whether @Alexander.2016 edible weight (ew)
 #   includes offal. If it does, offal would be double-counted in downstream MFA.
 #   Review archived 03_Animals.Rmd note on this. Sensitivity run: exclude offal
@@ -201,8 +261,8 @@ message("impute/animals.R: feed imputation complete. ",
 # Value: If feed1 == "tethering" AND feed2 is not NA, replace feed1 with feed2.
 #   When feed2 is also unavailable, tethering is retained and assigned 50/50 feed/graze split
 #   by the feed fraction tables (see above).
-# Applied in: clean/animals.R — Section 3 (feeding practices), feed_short derivation
-# Code: feed[, feed1 := ifelse(feed1 == "tethering" & !is.na(feed2), feed2, feed1)]
+# Applied in: impute/animals.R — Tier 1 feeding-practice reconciliation
+# Code: f[, feed1 := ifelse(feed1 == "tethering" & !is.na(feed2), feed2, feed1)]
 # Sensitivity: If tethering is associated with a specific feeding intensity (e.g. higher
 #   supplementary feed than assumed), the 50/50 split would underestimate feed requirements.
 #   Confirm codebook definition of tethering before stage 3.

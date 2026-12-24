@@ -146,12 +146,12 @@ if (!exists("mfa_flow_grouped")) {
 # =============================================================================
 
 # Load raw mass flow files
-mass_crops      <- setDT(zap_all(readRDS(here::here("data", "processed", "01", "clean", "mass_crops.rds"))))
-mass_trees      <- setDT(zap_all(readRDS(here::here("data", "processed", "01", "clean", "mass_trees.rds"))))
+mass_crops      <- setDT(zap_all(readRDS(here::here("data", "processed", "01", "impute", "mass_crops.rds"))))
+mass_trees      <- setDT(zap_all(readRDS(here::here("data", "processed", "01", "impute", "mass_trees.rds"))))
 mass_animals    <- setDT(zap_all(readRDS(here::here("data", "processed", "01", "impute", "mass_animals.rds"))))
-mass_hides      <- setDT(zap_all(readRDS(here::here("data", "processed", "01", "clean", "mass_hides.rds"))))
-mass_milk_final <- setDT(zap_all(readRDS(here::here("data", "processed", "01", "clean", "mass_milk_final.rds"))))
-mass_eggs       <- setDT(zap_all(readRDS(here::here("data", "processed", "01", "clean", "mass_eggs.rds"))))
+mass_hides      <- setDT(zap_all(readRDS(here::here("data", "processed", "01", "impute", "mass_hides.rds"))))
+mass_milk_final <- setDT(zap_all(readRDS(here::here("data", "processed", "01", "impute", "mass_milk_final.rds"))))
+mass_eggs       <- setDT(zap_all(readRDS(here::here("data", "processed", "01", "impute", "mass_eggs.rds"))))
 # processed_crops: y4_hhid, crop (str_to_title), sent_to_processing_kg, product_kg, byproduct_kg
 processed_crops <- setDT(readRDS(here::here("data", "processed", "01", "impute", "processed_crops.rds")))
 

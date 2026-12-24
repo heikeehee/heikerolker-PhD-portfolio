@@ -21,25 +21,25 @@ dir.create(here::here("data", "processed", "01"), showWarnings = FALSE, recursiv
 # =============================================================================
 
 crops      <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "crops.rds")))
-pc         <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "pc.rds")))
+pc         <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "pc.rds")))
 plot_det   <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "plot_details.rds")))
 animals    <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "animals.rds")))
 animals_fin <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "animals_fin.rds")))
 excl_animals <- readr::read_csv(here::here("data", "processed", "01", "clean", "excl_animals.csv"),
                                  na = c("", "NA"), show_col_types = FALSE)
 produce    <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "produce.rds")))
-hides      <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "hides.rds")))
+hides      <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "hides.rds")))
 mass_milk  <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "milk.rds")))
-excl_milk  <- readr::read_csv(here::here("data", "processed", "01", "clean", "excl_milk.csv"),
+excl_milk  <- readr::read_csv(here::here("data", "processed", "01", "impute", "excl_milk.csv"),
                                na = c("", "NA"), show_col_types = FALSE)
 crop_disp  <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "crop_disp.rds")))
-excl_crops <- readr::read_csv(here::here("data", "processed", "01", "clean", "excl_crops.csv"),
+excl_crops <- readr::read_csv(here::here("data", "processed", "01", "impute", "excl_crops.csv"),
                                na = c("", "NA"), show_col_types = FALSE)
-excl_trees <- readr::read_csv(here::here("data", "processed", "01", "clean", "excl_trees.csv"),
+excl_trees <- readr::read_csv(here::here("data", "processed", "01", "impute", "excl_trees.csv"),
                                na = c("", "NA"), show_col_types = FALSE)
-excl_eggs  <- readr::read_csv(here::here("data", "processed", "01", "clean", "excl_eggs.csv"),
+excl_eggs  <- readr::read_csv(here::here("data", "processed", "01", "impute", "excl_eggs.csv"),
                                na = c("", "NA"), show_col_types = FALSE)
-mass_residue <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "mass_residue.rds")))
+mass_residue <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "mass_residue.rds")))
 
 # Household roster — loads if available (spine for joining region/wealth)
 roster_path <- here::here("data", "processed", "01", "clean", "household_roster.rds")

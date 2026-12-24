@@ -7,14 +7,12 @@
 #          data/processed/clean/excl_animals.csv  (exclusion flags)
 #          data/processed/clean/feed.rds          (raw feed practices)
 #          data/processed/clean/feed_short.rds    (simplified feed type per hh-animal)
-#          data/processed/clean/wa.rds            (carcass breakdown, pre-impute)
 #          data/processed/clean/fishes.rds        (fishery)
 # SECTION: lf_sec_02 (livestock ownership/slaughter), lf_sec_04 (feed),
 #          lf_sec_12 (fishery)
 # NOTE:    Feed requirement IMPUTATION (FAO feed tables) is in impute/animals.R
-#          Carcass breakdown coefficients are applied here as they derive
-#          from reference data (breakdown.xlsx) not from assumptions about
-#          individual household behaviour.
+#          Carcass breakdown reference factors and derived slaughter components
+#          are applied in impute/animals.R.
 # =============================================================================
 
 
@@ -206,63 +204,6 @@ write.csv(excl_animals,
           row.names = FALSE)
 
 # =============================================================================
-# SECTION 2: CARCASS BREAKDOWN (reference data from breakdown.xlsx)
-# Applies component fractions (meat, offal, hides, waste) to slaughter weights
-# ⚠️ CROSS-SECTION DEPENDENCY
-# This script uses breakdown.xlsx (raw$ref$breakdown) loaded in 01_load_raw.R.
-# breakdown.xlsx is a reference dataset, not a survey section — loading is
-# handled centrally in 01_load_raw.R and does not require restructuring.
-# Retained here as the breakdown coefficients are applied to this section's data.
-# 🚩 FLAG [CROSS-SECTION]: breakdown.xlsx from raw$ref — confirm source in 01_load_raw.R
-# =============================================================================
-
-wa <- copy(animals_sub)
-
-# ASSUMPTION REMOVED — see impute/animals.R (A10)
-breakdown <- raw$ref$breakdown
-setDT(breakdown)
-
-breakdown[, `:=` (
-  waste = `Bone meal` + Bloodmeal + `Meat & bonemeal`,
-  offal = Offals + Fat
-)]
-
-breakdown <- breakdown %>% filter(animal != "Beef")  # Beef handled separately in @Opio.2013
-breakdown <- breakdown[, .(
-  type, meat = `Raw meat`, waste, offal, hides = `Feather meal/hides`, fcr = FCR_A16, ew = EW_A16
-)]
-
-# Balance breakdown to 1.0 (residual allocated to waste)
-breakdown <- breakdown %>%
-  mutate(waste = waste + (1 - meat - waste - hides - offal))
-
-wa <- breakdown[wa, on = "type"]
-
-wa <- upData(wa,
-  meat     = meat     * cons_weight,
-  offal    = offal    * cons_weight,
-  hides    = hides    * cons_weight,
-  inedible = waste    * cons_weight,
-  ew       = sl_weight * ew,    # total edible weight of all slaughtered animals
-  need     = ew * fcr,          # DM feed needed to produce ew (used in impute/animals.R)
-  labels = .q(
-    meat     = "Edible quantity of slaughtered animals",
-    inedible = "Waste material",
-    offal    = "All offal and other edible co-products",
-    hides    = "Estimated weight of skin and hides",
-    ew       = "Edible weight of all animals slaughtered",
-    need     = "kg DM needed to produce EW"
-  ),
-  units = .q(
-    meat     = kg,
-    inedible = kg
-  ),
-  drop = .q(waste, fcr, bot, top, topown)
-)
-
-saveRDS(wa, here::here("data", "processed", "01", "clean", "wa.rds"), compress = TRUE)
-
-# =============================================================================
 # SECTION 3: LIVESTOCK FEEDING PRACTICES (lf_sec_04)
 # Survey-reported primary and secondary feed type by livestock group
 # Feed requirement calculation (FAO tables) is in impute/animals.R
@@ -289,14 +230,10 @@ feed <- upData(feed,
 
 saveRDS(feed, here::here("data", "processed", "01", "clean", "feed.rds"), compress = TRUE)
 
-# Simplify: use feed2 where tethering (ambiguous) and feed2 is more informative
-# 🚩 FLAG ASSUMPTION: "tethering" replaced with feed2 if available.
-# Definition of tethering for feed intake not confirmed in codebook.
-feed[, feed1 := ifelse(feed1 == "tethering" & !is.na(feed2), feed2, feed1)]
-f <- feed[, .(y4_hhid, type, feed1)]
-f[, type := as.factor(type)]
-
-saveRDS(f, here::here("data", "processed", "01", "clean", "feed_short.rds"), compress = TRUE)
+# Preserve both reported feeding practices for the Tier 1 rule in impute/animals.R.
+feed_short <- feed[, .(y4_hhid, type, feed1, feed2)]
+feed_short[, type := as.factor(type)]
+saveRDS(feed_short, here::here("data", "processed", "01", "clean", "feed_short.rds"), compress = TRUE)
 
 # =============================================================================
 # SECTION 4: FISHERY (lf_sec_12)

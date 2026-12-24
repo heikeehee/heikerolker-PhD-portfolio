@@ -55,26 +55,26 @@ dir.create(here::here("data", "processed", "01"), showWarnings = FALSE, recursiv
 households   <- zap_all(readRDS(here::here("data", "processed", "01", "households.rds")))
 
 # Crop & tree flow allocation (per hh × crop; smd already computed in destinations.R)
-mass_crops   <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "mass_crops.rds")))
-mass_trees   <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "mass_trees.rds")))
+mass_crops   <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "mass_crops.rds")))
+mass_trees   <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "mass_trees.rds")))
 
 # Milk — quantities in _kg columns (factor 1.03 from clean/milk.R; see U01, U04 in FLAGS_REVIEW.md)
 # 🚩 FLAG [UNIT]: use _kg columns only — do NOT use the original litre columns.
 # All downstream milk quantities in this script are in kg.
 # Milk — all quantities in litres EXCEPT _kg columns added in clean/milk.R
-mass_milk    <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "mass_milk_final.rds")))
+mass_milk    <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "mass_milk_final.rds")))
 
 # Eggs
-mass_eggs    <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "mass_eggs.rds")))
+mass_eggs    <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "mass_eggs.rds")))
 
 # Residue estimates (DM, from clean/destinations.R)
-mass_residue <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "mass_residue.rds")))
+mass_residue <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "mass_residue.rds")))
 
 # Slaughter mass balance (imputed carcass breakdown: meat, offal, hides, inedible, feed)
 mass_animals <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "mass_animals.rds")))
 
 # Hides — produced and sold from clean/animal_products.R
-mass_hides   <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "mass_hides.rds")))
+mass_hides   <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "mass_hides.rds")))
 
 # Processed crops — product/byproduct split from impute/processed_crops.R
 # 🚩 FLAG [CROSS-SECTION]: processed_crops joins ag_produce (sent_to_processing)

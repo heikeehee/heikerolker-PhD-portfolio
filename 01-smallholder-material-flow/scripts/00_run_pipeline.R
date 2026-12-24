@@ -31,22 +31,28 @@ source(here::here("01-smallholder-material-flow", "scripts", "01_load_raw.R"))
 
 source(here::here("01-smallholder-material-flow", "scripts", "clean", "household_roster.R"))  # SPINE — run first
 source(here::here("01-smallholder-material-flow", "scripts", "clean", "crops.R"))
+source(here::here("01-smallholder-material-flow", "scripts", "impute", "crops.R"))
 source(here::here("01-smallholder-material-flow", "scripts", "clean", "recall.R"))
+source(here::here("01-smallholder-material-flow", "scripts", "impute", "recall.R"))
 source(here::here("01-smallholder-material-flow", "scripts", "clean", "ag_produce.R"))
 source(here::here("01-smallholder-material-flow", "scripts", "clean", "animals.R"))
 source(here::here("01-smallholder-material-flow", "scripts", "clean", "animal_products.R"))
 source(here::here("01-smallholder-material-flow", "scripts", "clean", "milk.R"))
 source(here::here("01-smallholder-material-flow", "scripts", "clean", "destinations.R"))
 
+
 # =============================================================================
-# STAGE 2b: Imputation
-# Assumption-based estimation steps that extend the cleaned section outputs.
-# Documentation registries (crops, recall, ag_produce, animal_products, milk,
-# destinations) have been moved to scripts/archive/ — see README.md there.
+# STAGE 2b: Tiered imputation and assumption-based estimation
+# Tier 1: complete/reconcile using survey evidence. Tier 2: apply reference
+# factors and explicit domain assumptions. Tier 3: external/model estimates.
 # =============================================================================
 
-source(here::here("01-smallholder-material-flow", "scripts", "impute", "yield_gap.R"))
 source(here::here("01-smallholder-material-flow", "scripts", "impute", "animals.R"))
+source(here::here("01-smallholder-material-flow", "scripts", "impute", "ag_produce.R"))
+source(here::here("01-smallholder-material-flow", "scripts", "impute", "animal_products.R"))
+source(here::here("01-smallholder-material-flow", "scripts", "impute", "milk.R"))
+source(here::here("01-smallholder-material-flow", "scripts", "impute", "destinations.R"))
+source(here::here("01-smallholder-material-flow", "scripts", "impute", "yield_gap.R"))
 source(here::here("01-smallholder-material-flow", "scripts", "impute", "processed_crops.R"))
 
 # =============================================================================

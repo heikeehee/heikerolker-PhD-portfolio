@@ -2,15 +2,10 @@
 # clean/crops.R
 # PURPOSE: Clean crops and plots survey sections
 # INPUT:   raw$crops from 01_load_raw.R
-# OUTPUT:  data/processed/clean/plots.rds
-#          data/processed/clean/plots_stats.rds
-#          data/processed/clean/crops.rds
-#          data/processed/clean/trees.rds
-#          data/processed/clean/pc.rds        (crops merged with plots)
-#          data/processed/clean/pt.rds        (trees merged with plots)
-#          data/processed/clean/prelost.rds   (pre-harvest losses)
-#          data/processed/clean/plot_details.rds (soil/irrigation, for yield gap)
-#          data/processed/clean/crops_prelost.rds
+# OUTPUT:  data/processed/01/clean/plots.rds
+#          data/processed/01/clean/crops.rds
+#          data/processed/01/clean/trees.rds
+#          data/processed/01/clean/plot_details.rds
 # SECTION: ag_sec_2a/2b (plot roster), ag_sec_3a/3b (plot details),
 #          ag_sec_4a/4b (crop harvest), ag_sec_6a/6b (tree harvest)
 # =============================================================================
@@ -68,10 +63,6 @@ plots <- upData(plots,
   area_new     = area * 0.40468564224,
   gps_area_new = gps_area * 0.40468564224,
 
-  # Based on LSMS team guidance: GPS readings of 0 are unreliable, treat as NA
-  # ASSUMPTION REMOVED — see impute/crops.R (A02)
-  gps_area_new = ifelse(gps_area == 0, NA, gps_area_new),
-
   labels = .q(
     area         = 'Farmers area estimate (acres)',
     area_new     = 'Farmers area estimate (ha)',
@@ -88,38 +79,6 @@ plots <- upData(plots,
 )
 
 saveRDS(plots, here::here("data", "processed", "01", "clean", "plots.rds"), compress = TRUE)
-
-# --------------------------------------------------------------------------
-# Derived: composite plot size (GPS preferred over farmer estimate)
-# --------------------------------------------------------------------------
-p <- plots[, .(y4_hhid, plotnum, area_new, gps_area_new)]
-
-# ASSUMPTION REMOVED — see impute/crops.R (A03)
-p[, plotsize := ifelse(gps_area_new != 0, gps_area_new, area_new)]
-p[, plotsize := ifelse(is.na(gps_area_new), area_new, plotsize)]
-p[, plotsize := adlab(plotsize, "Reconciled plotsize (ha)")]
-
-# --------------------------------------------------------------------------
-# Plot statistics: total land per household
-# --------------------------------------------------------------------------
-pn <- p %>%
-  select(y4_hhid, plotnum) %>%
-  count(y4_hhid) %>%
-  dplyr::rename(nplots = n)
-
-phh <- p %>%
-  select(y4_hhid, plotnum, plotsize, area_new, gps_area_new) %>%
-  unique()
-
-phh[, land     := sum(plotsize, na.rm = TRUE), by = "y4_hhid"]
-phh[, land_gps := sum(gps_area_new, na.rm = TRUE), by = "y4_hhid"]
-phh[, land     := adlab(land, "Sum of reconciled plotsizes (ha)")]
-phh[, land_gps := adlab(land_gps, "Sum of gps plotsizes where available (ha)")]
-
-phh <- phh %>% select(y4_hhid, land, land_gps) %>% unique()
-phh <- phh[pn, on = "y4_hhid"]
-
-saveRDS(phh, here::here("data", "processed", "01", "clean", "plots_stats.rds"), compress = TRUE)
 
 # =============================================================================
 # SECTION 2: CROPS (ag_sec_4a / ag_sec_4b)
@@ -198,88 +157,6 @@ crops <- upData(crops,
 
 saveRDS(crops, here::here("data", "processed", "01", "clean", "crops.rds"), compress = TRUE)
 
-# --------------------------------------------------------------------------
-# Merge crops with plots to get per-crop area and yield
-# --------------------------------------------------------------------------
-crops_sub <- crops[, .(y4_hhid, plotnum, type, cropid,
-  preharvest_losses, loss_cause,
-  harvested, lessharvest, harvest_remain, quant_harvest,
-  area_planted, area_harvested_new)]
-
-# Left-inner join: all crop records, matched to plot sizes where available
-pc <- p[crops_sub, on = c("y4_hhid", "plotnum")]
-
-# Area planted as a fraction → convert to ha using composite plotsize
-pc[, area_planted_new := area_planted * plotsize]
-
-# Alternative area harvested: farmers estimate scaled by GPS/farmer ratio
-# ASSUMPTION REMOVED — see impute/crops.R (A04)
-pc[, area_harvested_alt := area_harvested_new / area_new * plotsize]
-
-# Where harvest == all planted and no crops remain, area_harvested = area_planted
-pc[, area_harvested_final := ifelse(lessharvest == "no" & is.na(harvest_remain),
-                                    area_planted_new, NA)]
-pc[, area_harvested_com   := ifelse(lessharvest == "no" & is.na(harvest_remain),
-                                    area_planted_new, area_harvested_alt)]
-
-# EXCLUSION E02: 2 records where area_planted is NA — replaced with area_harvested_new
-# Type: missing data
-# Profiled in: 05_exclusions_audit.R
-pc[, area_planted_new := ifelse(is.na(area_planted), area_harvested_new, area_planted_new)]
-
-# Percentage of harvest still outstanding
-# ifelse avoids NaN when both harvest_remain == 0 and quant_harvest == 0
-pc[, quant_unharvested := ifelse(
-  harvest_remain == 0 & quant_harvest == 0, 0,
-  harvest_remain * 100 / quant_harvest
-)]
-
-# 🚩 FLAG ASSUMPTION: total_harvest = harvest_remain + quant_harvest.
-# Assumes remaining harvest will be fully collected — may overestimate if crop
-# is later abandoned or lost.
-pc[, total_harvest := harvest_remain + quant_harvest]
-
-pc[, area_remain := area_planted_new - area_harvested_new]
-
-# Flag mismatches (area harvested > plotsize)
-pc[, mismatch := ifelse(area_harvested_com > plotsize, 1, 0)]
-
-pc <- upData(pc,
-  labels = .q(
-    plotsize            = "Composite plotsize with gps where available",
-    area_planted_new    = "Estimate of area planted (ha)",
-    area_harvested_final = "Area harvested based on gps measure",
-    area_harvested_alt  = "Area harvested based on proportional estimate",
-    area_harvested_com  = "Area based on gps & proportional estimate",
-    quant_unharvested   = "Imputed quantity of crop unharvested",
-    total_harvest       = "Estimate of total harvest including remaining",
-    area_remain         = "Area planted but not (yet) harvested",
-    mismatch            = "Plotsize smaller than area harvested"
-  ),
-  units = .q(
-    plotsize         = ha,
-    area_planted_new = ha,
-    quant_unharvested = kg,
-    total_harvest    = kg,
-    area_remain      = ha,
-    area_harvested_com = ha
-  )
-)
-
-# Mark missing harvest quantities as mismatch for downstream exclusion
-pc[, mismatch := ifelse(is.na(quant_harvest), 1, mismatch)]
-
-saveRDS(pc, here::here("data", "processed", "01", "clean", "pc.rds"), compress = TRUE)
-
-# --------------------------------------------------------------------------
-# Pre-harvest losses (crops) — separate file for audit use
-# --------------------------------------------------------------------------
-crops_prelost <- crops %>%
-  select(y4_hhid, cropid, type, plotnum, preharvest_losses, loss_cause)
-
-saveRDS(crops_prelost, here::here("data", "processed", "01", "clean", "crops_prelost.rds"),
-        compress = TRUE)
-
 # =============================================================================
 # SECTION 3: TREE CROPS (ag_sec_6a / ag_sec_6b)
 # Fruit and permanent crop harvest quantities
@@ -320,25 +197,6 @@ trees <- upData(trees,
 )
 
 saveRDS(trees, here::here("data", "processed", "01", "clean", "trees.rds"), compress = TRUE)
-
-# Merge trees with plots
-trees_sub <- trees[, .(y4_hhid, plotnum, type, cropid, ntrees, harvest, pre_lost, loss_cause)]
-pt <- p[trees_sub, on = c("y4_hhid", "plotnum")]
-pt[, .q(area_new, gps_area_new) := NULL]
-
-saveRDS(pt, here::here("data", "processed", "01", "clean", "pt.rds"), compress = TRUE)
-
-# --------------------------------------------------------------------------
-# Pre-harvest losses: bind crops and trees
-# --------------------------------------------------------------------------
-cph <- pc[, .(y4_hhid, type, cropid, plotnum, pre_lost = preharvest_losses, loss_cause)]
-tph <- pt[, .(y4_hhid, type, cropid, plotnum, pre_lost, loss_cause)]
-
-prelost <- rbindlist(list(cph, tph), fill = TRUE)
-prelost[, pre_lost   := as.factor(pre_lost)]
-prelost[, loss_cause := as.factor(loss_cause)]
-
-saveRDS(prelost, here::here("data", "processed", "01", "clean", "prelost.rds"), compress = TRUE)
 
 # =============================================================================
 # SECTION 4: PLOT DETAILS (ag_sec_3a / ag_sec_3b)

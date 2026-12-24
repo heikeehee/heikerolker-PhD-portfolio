@@ -1,7 +1,7 @@
 # =============================================================================
 # 04_build_households.R
 # PURPOSE: Merge all section outputs into one row per household
-# INPUT:   data/processed/clean/*.rds + data/processed/imputed/*.rds
+# INPUT:   data/processed/01/clean/*.rds + data/processed/01/impute/*.rds
 # OUTPUT:  data/processed/households.rds
 #
 # JOIN ORDER:
@@ -32,17 +32,17 @@ zap_all <- function(df) {
 }
 
 # Clean section outputs
-pc              <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "pc.rds")))
-pt              <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "pt.rds")))
-plots_stats     <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "plots_stats.rds")))
-mass_agprod     <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "mass_agprod.rds")))
+pc              <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "pc.rds")))
+pt              <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "pt.rds")))
+plots_stats     <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "plots_stats.rds")))
+mass_agprod     <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "mass_agprod.rds")))
 animals_fin     <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "animals_fin.rds")))
-mass_eggs       <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "mass_eggs.rds")))
-mass_milk_final <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "mass_milk_final.rds")))
-recall          <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "recall.rds")))
-crop_disp       <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "crop_disp.rds")))
-mass_residue    <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "mass_residue.rds")))
-mass_hides      <- zap_all(readRDS(here::here("data", "processed", "01", "clean", "mass_hides.rds")))
+mass_eggs       <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "mass_eggs.rds")))
+mass_milk_final <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "mass_milk_final.rds")))
+recall          <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "recall.rds")))
+crop_disp       <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "crop_disp.rds")))
+mass_residue    <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "mass_residue.rds")))
+mass_hides      <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "mass_hides.rds")))
 
 # Imputed outputs
 yieldgaps    <- zap_all(readRDS(here::here("data", "processed", "01", "impute", "yieldgaps.rds")))
@@ -83,7 +83,7 @@ message("Spine built: ", n_spine, " unique households across all sections.")
 # =============================================================================
 
 # -- 3.1 Plot statistics -------------------------------------------------------
-# plots_stats (from clean/crops.R) is already at household level: land, land_gps, nplots
+# plots_stats (from impute/crops.R) is already at household level: land, land_gps, nplots
 # No aggregation needed — join directly in Section 5.
 
 # -- 3.2 Crops (pc.rds) -------------------------------------------------------
@@ -179,8 +179,8 @@ animals_hh <- animals_fin |>
 
 # -- 3.6 Hides (mass_hides.rds) ----------------------------------------------
 # One row per hh × animal type — aggregate to household level.
-# C02 dependency note: mass_hides.rds was produced in clean/animal_products.R
-# using wa.rds (carcass breakdown) and animals_fin.rds from clean/animals.R.
+# C02 dependency note: mass_hides.rds was produced in impute/animal_products.R
+# using wa.rds from impute/animals.R and animals_fin.rds from clean/animals.R.
 # The cross-section dependency is resolved here — no re-join needed.
 
 hides_hh <- mass_hides |>
@@ -196,8 +196,8 @@ hides_hh <- mass_hides |>
 
 # -- 3.7 Eggs (mass_eggs.rds) ------------------------------------------------
 # One row per hh × poultry type — aggregate to household level.
-# C03 dependency note: mass_eggs.rds was produced in clean/animal_products.R
-# using animals_fin.rds and feed_short.rds from clean/animals.R.
+# C03 dependency note: mass_eggs.rds was produced in impute/animal_products.R
+# using animals_fin.rds from clean/animals.R and feed_short.rds from impute/animals.R.
 # The cross-section dependency is resolved here — no re-join needed.
 
 eggs_hh <- mass_eggs |>
@@ -215,9 +215,9 @@ eggs_hh <- mass_eggs |>
 
 # -- 3.8 Milk (mass_milk_final.rds) ------------------------------------------
 # One row per hh × livestock type (large/small ruminants) — aggregate to hh level.
-# C04 dependency note: mass_milk_final.rds was produced in clean/milk.R using
-# feed_short.rds from clean/animals.R. Cross-section dependency resolved here.
-# Unit conversion applied in clean/milk.R (factor 1.03 kg/litre):
+# C04 dependency note: mass_milk_final.rds was produced in impute/milk.R using
+# feed_short.rds from impute/animals.R. Cross-section dependency resolved here.
+# Unit conversion applied in impute/milk.R (factor 1.03 kg/litre):
 # milk → milk_kg; sold → sold_kg; consumed → consumed_kg (all now in kg)
 # milk_feed_kgDM uses feed column which is already in kg DM (not converted).
 
@@ -299,7 +299,7 @@ destinations_hh <- crop_disp |>
 # -- 3.11 Residue (mass_residue.rds) -----------------------------------------
 # One row per hh × crop — aggregate to household level.
 # C06 dependency note: mass_residue.rds depends on crop_disp.rds (Section 4 of
-# clean/destinations.R runs after Section 3 which used pc.rds). Resolved here —
+# impute/crops.R runs before clean/destinations.R, which uses pc.rds). Resolved here —
 # residue_hh is joined after destinations_hh in Section 5.
 
 residue_hh <- mass_residue |>
@@ -355,7 +355,7 @@ mass_animals_hh <- mass_animals |>
 
 # C02/C03: animal_products depends on animals_fin and feed_short
 # -----------------------------------------------------------------------
-# mass_hides.rds and mass_eggs.rds were produced in clean/animal_products.R
+# mass_hides.rds and mass_eggs.rds were produced in impute/animal_products.R
 # using wa.rds and animals_fin.rds (C02) and animals_fin.rds + feed_short.rds (C03).
 # Here we attach the aggregated animals_hh ownership flags to verify structural zeros
 # for egg production in Section 6. The flag columns are already in animals_hh
@@ -370,8 +370,8 @@ eggs_resolved <- eggs_hh |>
 
 # C04: milk depends on feed_short from animals section
 # -----------------------------------------------------------------------
-# mass_milk_final.rds was produced in clean/milk.R using feed_short.rds from
-# clean/animals.R. The feed calculation is already embedded in mass_milk_final.
+# mass_milk_final.rds was produced in impute/milk.R using feed_short.rds from
+# impute/animals.R. The feed calculation is already embedded in mass_milk_final.
 # Here we attach cattle ownership flags for structural zero guard in Section 6.
 milk_resolved <- milk_hh |>
   dplyr::left_join(
@@ -422,15 +422,15 @@ households <- spine |>
   dplyr::left_join(animals_hh, by = "y4_hhid") |>
 
   # Animal products — hides
-  # C02 resolved: wa.rds + animals_fin incorporated in mass_hides (clean/animal_products.R)
+  # C02 resolved: wa.rds + animals_fin incorporated in mass_hides (impute/animal_products.R)
   dplyr::left_join(hides_hh, by = "y4_hhid") |>
 
   # Animal products — eggs
-  # C03 resolved: animals_fin + feed_short incorporated in mass_eggs (clean/animal_products.R)
+  # C03 resolved: animals_fin + feed_short incorporated in mass_eggs (impute/animal_products.R)
   dplyr::left_join(eggs_hh, by = "y4_hhid") |>
 
   # Milk
-  # C04 resolved: feed_short incorporated in mass_milk_final (clean/milk.R)
+  # C04 resolved: feed_short incorporated in mass_milk_final (impute/milk.R)
   dplyr::left_join(milk_hh, by = "y4_hhid") |>
 
   # Recall consumption (7-day food consumption recall)

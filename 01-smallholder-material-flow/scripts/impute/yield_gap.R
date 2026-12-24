@@ -1,7 +1,7 @@
 # =============================================================================
 # impute/yield_gap.R
 # PURPOSE: Estimate yield gaps using GYGA potential yields
-# INPUT:   clean/pc.rds         — crop production with area (from clean/crops.R)
+# INPUT:   impute/pc.rds        — crop production with reconciled area (from impute/crops.R)
 #          clean/plot_details.rds — irrigation/soil info (from clean/crops.R)
 #          raw$ref$gyga          — GYGA Tanzania potential yield data (01_load_raw.R)
 # OUTPUT:  data/processed/impute/yieldgaps.rds
@@ -61,7 +61,7 @@ gyga <- gyga_raw %>%
 # STEP 2: LOAD CLEANED CROP DATA
 # =============================================================================
 
-pc          <- readRDS(here::here("data", "processed", "01", "clean", "pc.rds")) %>% clear.labels()
+pc          <- readRDS(here::here("data", "processed", "01", "impute", "pc.rds")) %>% clear.labels()
 plots_full  <- readRDS(here::here("data", "processed", "01", "clean", "plot_details.rds"))
 
 # =============================================================================

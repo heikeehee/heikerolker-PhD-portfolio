@@ -140,7 +140,7 @@ Generated after clean/ extraction pass. All items below require a decision befor
 
 | Script | Was | Resolution |
 |----|----|----|
-| All clean/ scripts | `# 🚩 FLAG [ASSUMPTION]: ...` comment blocks | Replaced with `# ASSUMPTION REMOVED — see impute/[script].R (A##)`; assumption documented in impute/ |
+| Clean/impute boundary | Assumption-driven area reconciliation, recall conversion, animal-product estimates, milk estimates, processed-product reconciliation, carcass/feed factors, and residue estimation | Moved into `impute/` scripts and tiered in `impute/README.md` (2026-12-24). Explicit survey gateway recodes remain in clean where they encode skip logic; see the tier guide.
 | All clean/ scripts | `# 🚩 FLAG [EXCLUSION]: ...` comment blocks | Replaced with standardised `# EXCLUSION E##:` block; placeholder added to 05_exclusions_audit.R |
 | All clean/ scripts | `# 🚩 FLAG [CROSS-SECTION]: ...` single-line comments | Replaced with full `# ⚠️ CROSS-SECTION DEPENDENCY` block |
 | FLAGS_REVIEW.md C01–C06 | `Move to: 04_build_households.R` | ✅ Moved — all six cross-section dependencies resolved in 04_build_households.R |
