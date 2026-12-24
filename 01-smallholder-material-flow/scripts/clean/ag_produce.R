@@ -46,7 +46,7 @@ ag_produce <- upData(ag_produce,
     input_s = "Input for sales",
     buyer1  = "Primary buyer",
     buyer2  = "Second largest buyer"
-  ),
+  )
 )
 
 saveRDS(ag_produce, here::here("data", "processed", "01",  "clean", "ag_produce.rds"),

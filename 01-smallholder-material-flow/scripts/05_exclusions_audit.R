@@ -197,7 +197,7 @@ print(profile_E05)
 # =============================================================================
 
 # Load milk raw section directly (raw object not available in this script)
-milk_raw_path <- here::here("data", "raw", "lsms", "lf_sec_06.dta")
+milk_raw_path <- here::here("data", "raw", "lsms_wave4", "lf_sec_06.dta")
 if (file.exists(milk_raw_path)) {
   lf_sec_06_raw <- haven::read_dta(milk_raw_path)
   lf_sec_06_cats <- lf_sec_06_raw |>

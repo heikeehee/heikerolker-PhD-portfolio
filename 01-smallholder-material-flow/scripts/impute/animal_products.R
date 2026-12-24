@@ -19,7 +19,7 @@ produce$sold[produce$lf08_04 == "no"] <- 0
 # =============================================================================
 
 wa          <- readRDS(here::here("data", "processed", "01", "impute", "wa.rds"))
-animals_sub <- readRDS(here::here("data", "processed", "01", "impute", "animals_fin.rds"))
+animals_sub <- readRDS(here::here("data", "processed", "01", "clean", "animals_fin.rds"))
 
 # Extract hides from produce
 hides <- produce[productid == "skin / hides"]
@@ -206,7 +206,7 @@ saveRDS(mass_hides_long, here::here("data", "processed", "01", "impute", "mass_h
 # 🚩 FLAG [CROSS-SECTION]: move to 04_build_households.R at stage 3
 # =============================================================================
 
-animals_fin <- readRDS(here::here("data", "processed", "01", "impute", "animals_fin.rds"))
+animals_fin <- readRDS(here::here("data", "processed", "01", "clean", "animals_fin.rds"))
 f           <- readRDS(here::here("data", "processed", "01", "impute", "feed_short.rds"))
 
 # Feed coefficients for poultry (backyard, @MacLeod.2013 p.107)

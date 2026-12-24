@@ -25,15 +25,13 @@ source(here::here("01-smallholder-material-flow", "scripts", "01_load_raw.R"))
 
 # =============================================================================
 # STAGE 2: Clean survey sections
-# Each script reads from `raw` (produced by stage 1) and writes to
-# data/processed/clean/<section>.rds
+# These scripts standardize the survey sections and write base inputs to
+# data/processed/01/clean/. Estimation and assumption-based transforms follow in 2b.
 # =============================================================================
 
 source(here::here("01-smallholder-material-flow", "scripts", "clean", "household_roster.R"))  # SPINE — run first
 source(here::here("01-smallholder-material-flow", "scripts", "clean", "crops.R"))
-source(here::here("01-smallholder-material-flow", "scripts", "impute", "crops.R"))
 source(here::here("01-smallholder-material-flow", "scripts", "clean", "recall.R"))
-source(here::here("01-smallholder-material-flow", "scripts", "impute", "recall.R"))
 source(here::here("01-smallholder-material-flow", "scripts", "clean", "ag_produce.R"))
 source(here::here("01-smallholder-material-flow", "scripts", "clean", "animals.R"))
 source(here::here("01-smallholder-material-flow", "scripts", "clean", "animal_products.R"))
@@ -47,6 +45,8 @@ source(here::here("01-smallholder-material-flow", "scripts", "clean", "destinati
 # factors and explicit domain assumptions. Tier 3: external/model estimates.
 # =============================================================================
 
+source(here::here("01-smallholder-material-flow", "scripts", "impute", "crops.R"))
+source(here::here("01-smallholder-material-flow", "scripts", "impute", "recall.R"))
 source(here::here("01-smallholder-material-flow", "scripts", "impute", "animals.R"))
 source(here::here("01-smallholder-material-flow", "scripts", "impute", "ag_produce.R"))
 source(here::here("01-smallholder-material-flow", "scripts", "impute", "animal_products.R"))

@@ -156,11 +156,9 @@ if ("processing" %in% names(mass_crops)) {
   # 🚩 FLAG [ASSUMPTION]: 10% tolerance threshold assumed — justify or adjust.
   # Profile these records in 05_exclusions_audit.R (EX01 in FLAGS_REVIEW.md).
 } else {
-  message("06_mfa_input.R: WARNING — 'processing' column not found in mass_crops. ",
-          "Crop mass balance gap check skipped. ",
-          "This is a non-fatal skip but means sent_to_processing cannot be verified. ",
-          "Confirm the column name produced by clean/destinations.R. ",
-          "If the column was renamed, update the intersect() call in Section 3 above.")
+  message("06_mfa_input.R: WARNING — 'mass_crops' has no crop-level processing input. ",
+          "Crop mass balance check skipped; processing is not verified in this check. ",
+          "See P08 in docs/ASSUMPTIONS_AND_MISSING_DATA.md.")
 }
 
 # =============================================================================

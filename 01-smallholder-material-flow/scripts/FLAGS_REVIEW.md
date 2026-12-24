@@ -1,12 +1,6 @@
-# Analytical Assumptions and Exclusions Log — Project 01
+# Historical assumptions and exclusions review log — Project 01
 
-This file documents every assumption, exclusion decision, and data quality flag
-in the pipeline. Each entry links to the script where it appears and notes what
-action or sensitivity analysis is needed before results can be treated as final.
-
-This is standard practice in policy-facing and ESG-relevant analysis — making
-uncertainty explicit and auditable rather than hidden in code.
-Generated after clean/ extraction pass. All items below require a decision before Stage 3 (build_households).
+> **Working source of truth:** [`../docs/ASSUMPTIONS_AND_MISSING_DATA.md`](../docs/ASSUMPTIONS_AND_MISSING_DATA.md). This file records the earlier review and retains useful historical exclusion and analysis notes, but its assumption IDs and script paths predate the clean/impute refactor. Use the linked register for current decisions and statuses; update this historical log only when preserving context that is not represented there.
 
 ------------------------------------------------------------------------
 
@@ -77,7 +71,7 @@ Generated after clean/ extraction pass. All items below require a decision befor
 | ID | Script | Description | Value/Rule | Action needed |
 |----|----|----|----|----|
 | B01 | 04_build_households.R | na.rm = TRUE in all sum() calls | NA treated as 0 across all aggregations | Profile NA prevalence per variable in 05_exclusions_audit.R; confirm structural vs missing |
-| B02 | 04_build_households.R | Spine built as union of y4_hhid across sections | Master roster hh_sec_a.dta and and ag_filters.dta (listing only agricultural hosueholds) in data/raw/lsms | Create master limited to agricultural households |
+| B02 | 04_build_households.R | Spine built as union of y4_hhid across sections | Master roster hh_sec_a.dta and and ag_filters.dta (listing only agricultural hosueholds) in data/raw/lsms_wave4 | Create master limited to agricultural households |
 | B03 | 04_build_households.R | yg_mean_t_ha averages across crops and plots | Loses crop-level variation within household | Consider crop-type-specific yield gaps for MFA input |
 | B04 | 04_build_households.R | milk_total_kg unit not confirmed as kg | across(milk_lo:psold) in clean/milk.R may not include `milk` column | Report all in litre only convert produced, sold, consumed and processed to kg |
 

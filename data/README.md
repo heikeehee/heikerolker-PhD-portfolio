@@ -11,7 +11,7 @@ Access: https://microdata.worldbank.org/index.php/catalog/2862
 Registration required: Yes
 Licence: Public use, not for redistribution
 
-After downloading, place files in: `data/raw/lsms/`
+After downloading, place files in: `data/raw/lsms_wave4/`
 
 ### Plate waste data (Project 04)
 
@@ -28,7 +28,7 @@ See each project's README.md for the correct execution order.
 
 ## Reproducing the analysis
 
-1. Download LSMS-ISA files and place in `data/raw/lsms/`
+1. Download LSMS-ISA files and place in `data/raw/lsms_wave4/`
 2. Open the portfolio `.Rproj` file in RStudio
 3. Run `source("scripts/packages.R")`
 4. Follow execution order in the relevant project README

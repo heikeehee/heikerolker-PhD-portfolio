@@ -311,6 +311,8 @@ purrr::iwalk(data_list, \(df, nm)
           paste(unique(df$type), collapse = ", ")))
 
 # --- FIGURE 1a: Population Sankey — all food types, grouped by type ---
+# Non-self-contained HTML avoids a Pandoc dependency; htmlwidgets writes companion
+# resource folders beside each HTML file.
 flow_population <- mfa_flow_grouped(data_list, group_var = "type")
 fig_sankey_pop  <- sankey(
   flow_population,
@@ -320,7 +322,7 @@ fig_sankey_pop  <- sankey(
 htmlwidgets::saveWidget(
   fig_sankey_pop,
   here::here("01-smallholder-material-flow", "outputs", "figures", "sankey_population.html"),
-  selfcontained = TRUE
+  selfcontained = FALSE
 )
 message("Saved: sankey_population.html")
 
@@ -336,7 +338,7 @@ fig_sankey_hh <- sankey(
 htmlwidgets::saveWidget(
   fig_sankey_hh,
   here::here("01-smallholder-material-flow", "outputs", "figures", "sankey_household_demo.html"),
-  selfcontained = TRUE
+  selfcontained = FALSE
 )
 message("Demo household: ", demo_hhid)
 message("Saved: sankey_household_demo.html")

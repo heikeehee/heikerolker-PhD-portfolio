@@ -214,8 +214,8 @@ no_feed_match <- af %>% filter(is.na(feed) & !is.na(type)) %>%
   distinct(type, lvstckid)
 if (nrow(no_feed_match) > 0) {
   message("impute/animals.R: ", nrow(no_feed_match),
-          " animal type(s) with no feed fraction match (see FAO table coverage):")
-  print(no_feed_match)
+          " animal-type records have no feed fraction match; counts by type:")
+  print(no_feed_match %>% count(type, name = "n_records", sort = TRUE))
 }
 
 # =============================================================================

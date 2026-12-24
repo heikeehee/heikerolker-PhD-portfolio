@@ -21,9 +21,9 @@ source(here::here("01-smallholder-material-flow", "scripts", "functions.R"))
 #    see clean/household_roster.R for named flags
 # -----------------------------------------------------------------------------
 
-raw_hh_sec_a   <- read_dta(here::here("data", "raw", "lsms", "hh_sec_a.dta"))
-raw_ag_filters  <- read_dta(here::here("data", "raw", "lsms", "ag_filters.dta"))
-raw_lf_filters  <- read_dta(here::here("data", "raw", "lsms", "lf_filters.dta"))
+raw_hh_sec_a   <- read_dta(here::here("data", "raw", "lsms_wave4", "hh_sec_a.dta"))
+raw_ag_filters  <- read_dta(here::here("data", "raw", "lsms_wave4", "ag_filters.dta"))
+raw_lf_filters  <- read_dta(here::here("data", "raw", "lsms_wave4", "lf_filters.dta"))
 
 # -----------------------------------------------------------------------------
 # CROPS — plot and crop production data (ag_sec sections)
@@ -32,21 +32,21 @@ raw_lf_filters  <- read_dta(here::here("data", "raw", "lsms", "lf_filters.dta"))
 # -----------------------------------------------------------------------------
 
 # Plot roster — farmer area estimates, GPS measures
-raw_ag_sec_2a <- read_dta(here::here("data", "raw", "lsms", "ag_sec_2a.dta")) # long rainy season
-raw_ag_sec_2b <- read_dta(here::here("data", "raw", "lsms", "ag_sec_2b.dta")) # short rainy season
+raw_ag_sec_2a <- read_dta(here::here("data", "raw", "lsms_wave4", "ag_sec_2a.dta")) # long rainy season
+raw_ag_sec_2b <- read_dta(here::here("data", "raw", "lsms_wave4", "ag_sec_2b.dta")) # short rainy season
 
 # Plot details — soil quality, irrigation, water source
 # Used in: impute/yield_gap.R (joining to pc for yield gap calculation)
-raw_ag_sec_3a <- read_dta(here::here("data", "raw", "lsms", "ag_sec_3a.dta")) # long rainy season
-raw_ag_sec_3b <- read_dta(here::here("data", "raw", "lsms", "ag_sec_3b.dta")) # short rainy season
+raw_ag_sec_3a <- read_dta(here::here("data", "raw", "lsms_wave4", "ag_sec_3a.dta")) # long rainy season
+raw_ag_sec_3b <- read_dta(here::here("data", "raw", "lsms_wave4", "ag_sec_3b.dta")) # short rainy season
 
 # Crop harvest quantities, pre-harvest losses, harvest timing
-raw_ag_sec_4a <- read_dta(here::here("data", "raw", "lsms", "ag_sec_4a.dta")) # long rainy season
-raw_ag_sec_4b <- read_dta(here::here("data", "raw", "lsms", "ag_sec_4b.dta")) # short rainy season
+raw_ag_sec_4a <- read_dta(here::here("data", "raw", "lsms_wave4", "ag_sec_4a.dta")) # long rainy season
+raw_ag_sec_4b <- read_dta(here::here("data", "raw", "lsms_wave4", "ag_sec_4b.dta")) # short rainy season
 
 # Tree/permanent crop harvest quantities
-raw_ag_sec_6a <- read_dta(here::here("data", "raw", "lsms", "ag_sec_6a.dta")) # fruit trees
-raw_ag_sec_6b <- read_dta(here::here("data", "raw", "lsms", "ag_sec_6b.dta")) # permanent crops
+raw_ag_sec_6a <- read_dta(here::here("data", "raw", "lsms_wave4", "ag_sec_6a.dta")) # fruit trees
+raw_ag_sec_6b <- read_dta(here::here("data", "raw", "lsms_wave4", "ag_sec_6b.dta")) # permanent crops
 
 # -----------------------------------------------------------------------------
 # RECALL — household 7-day food consumption recall
@@ -54,7 +54,7 @@ raw_ag_sec_6b <- read_dta(here::here("data", "raw", "lsms", "ag_sec_6b.dta")) # 
 # LSMS-ISA Tanzania NPS Wave 4, Section J1
 # -----------------------------------------------------------------------------
 
-raw_hh_sec_j1 <- read_dta(here::here("data", "raw", "lsms", "hh_sec_j1.dta"))
+raw_hh_sec_j1 <- read_dta(here::here("data", "raw", "lsms_wave4", "hh_sec_j1.dta"))
 
 # -----------------------------------------------------------------------------
 # AG PRODUCE — agricultural product processing and by-products
@@ -62,7 +62,7 @@ raw_hh_sec_j1 <- read_dta(here::here("data", "raw", "lsms", "hh_sec_j1.dta"))
 # LSMS-ISA Tanzania NPS Wave 4, Section 10
 # -----------------------------------------------------------------------------
 
-raw_ag_sec_10 <- read_dta(here::here("data", "raw", "lsms", "ag_sec_10.dta"))
+raw_ag_sec_10 <- read_dta(here::here("data", "raw", "lsms_wave4", "ag_sec_10.dta"))
 
 # -----------------------------------------------------------------------------
 # ANIMALS — livestock ownership, slaughter, feed practices, fishery
@@ -70,9 +70,9 @@ raw_ag_sec_10 <- read_dta(here::here("data", "raw", "lsms", "ag_sec_10.dta"))
 # LSMS-ISA Tanzania NPS Wave 4, livestock sections
 # -----------------------------------------------------------------------------
 
-raw_lf_sec_02 <- read_dta(here::here("data", "raw", "lsms", "lf_sec_02.dta")) # livestock ownership & slaughter
-raw_lf_sec_04 <- read_dta(here::here("data", "raw", "lsms", "lf_sec_04.dta")) # livestock feeding practices
-raw_lf_sec_12 <- read_dta(here::here("data", "raw", "lsms", "lf_sec_12.dta")) # fishery
+raw_lf_sec_02 <- read_dta(here::here("data", "raw", "lsms_wave4", "lf_sec_02.dta")) # livestock ownership & slaughter
+raw_lf_sec_04 <- read_dta(here::here("data", "raw", "lsms_wave4", "lf_sec_04.dta")) # livestock feeding practices
+raw_lf_sec_12 <- read_dta(here::here("data", "raw", "lsms_wave4", "lf_sec_12.dta")) # fishery
 
 # 🚩 FLAG BOUNDARY: lf_sec_a (livestock identifiers) read in 03_Animals.Rmd with eval=FALSE;
 # loading omitted here as downstream code does not use it in the active pipeline.
@@ -84,7 +84,7 @@ raw_lf_sec_12 <- read_dta(here::here("data", "raw", "lsms", "lf_sec_12.dta")) # 
 # LSMS-ISA Tanzania NPS Wave 4, Section 8
 # -----------------------------------------------------------------------------
 
-raw_lf_sec_08 <- read_dta(here::here("data", "raw", "lsms", "lf_sec_08.dta"))
+raw_lf_sec_08 <- read_dta(here::here("data", "raw", "lsms_wave4", "lf_sec_08.dta"))
 
 # -----------------------------------------------------------------------------
 # MILK — milk production, destinations, and processing
@@ -92,7 +92,7 @@ raw_lf_sec_08 <- read_dta(here::here("data", "raw", "lsms", "lf_sec_08.dta"))
 # LSMS-ISA Tanzania NPS Wave 4, Section 6
 # -----------------------------------------------------------------------------
 
-raw_lf_sec_06 <- read_dta(here::here("data", "raw", "lsms", "lf_sec_06.dta"))
+raw_lf_sec_06 <- read_dta(here::here("data", "raw", "lsms_wave4", "lf_sec_06.dta"))
 
 # -----------------------------------------------------------------------------
 # DESTINATIONS — crop and tree product disposition (sales, storage, consumption)
@@ -100,10 +100,10 @@ raw_lf_sec_06 <- read_dta(here::here("data", "raw", "lsms", "lf_sec_06.dta"))
 # LSMS-ISA Tanzania NPS Wave 4, Sections 5a/5b (crops), 7a/7b (trees)
 # -----------------------------------------------------------------------------
 
-raw_ag_sec_5a <- read_dta(here::here("data", "raw", "lsms", "ag_sec_5a.dta")) # crop disposition long rainy
-raw_ag_sec_5b <- read_dta(here::here("data", "raw", "lsms", "ag_sec_5b.dta")) # crop disposition short rainy
-raw_ag_sec_7a <- read_dta(here::here("data", "raw", "lsms", "ag_sec_7a.dta")) # tree disposition fruit season
-raw_ag_sec_7b <- read_dta(here::here("data", "raw", "lsms", "ag_sec_7b.dta")) # tree disposition permanent
+raw_ag_sec_5a <- read_dta(here::here("data", "raw", "lsms_wave4", "ag_sec_5a.dta")) # crop disposition long rainy
+raw_ag_sec_5b <- read_dta(here::here("data", "raw", "lsms_wave4", "ag_sec_5b.dta")) # crop disposition short rainy
+raw_ag_sec_7a <- read_dta(here::here("data", "raw", "lsms_wave4", "ag_sec_7a.dta")) # tree disposition fruit season
+raw_ag_sec_7b <- read_dta(here::here("data", "raw", "lsms_wave4", "ag_sec_7b.dta")) # tree disposition permanent
 
 # -----------------------------------------------------------------------------
 # REFERENCE DATA — external methodology inputs (not LSMS survey sections)

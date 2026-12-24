@@ -14,7 +14,9 @@
 source(here::here("01-smallholder-material-flow", "scripts", "packages.R"))
 source(here::here("01-smallholder-material-flow", "scripts", "functions.R"))
 
-install.packages("FactoMineR")
+if (!requireNamespace("FactoMineR", quietly = TRUE)) {
+  stop("FactoMineR is required for the MFA stage. Install it in an R library you can write to, then rerun the pipeline.")
+}
 library(FactoMineR)
 
 # =============================================================================
