@@ -296,7 +296,6 @@ mass_eggs <- upData(ef,
   feed    = need * feed,
   grazed  = need * grazed,
   missing = produced - sold,
-  consumed = 0,  # placeholder — egg consumption imputation in stage 3
   labels = .q(
     need   = "Feed requirements in DM",
     feed   = "Quantity of feed consumed in DM",
@@ -305,9 +304,81 @@ mass_eggs <- upData(ef,
   drop = .q(feed1, need, N_eggs)
 )
 
-# TIER 1: Egg-consumption allocation remains pending.
-# Egg consumption allocation logic is in archive/04_Animal_products.Rmd lines 565–671.
-# Decision required before stage 3: move allocation here or to a dedicated impute/ script.
+# TIER 1: Allocate egg production using the historical recall-based method.
+# Historical source: Git commit f0df485, scripts/archive/04_Animal_products.Rmd,
+# "Estimate egg consumption" chunk. Keep these assumptions visible for later review.
+recall_eggs <- readRDS(here::here("data", "processed", "01", "impute", "recall.rds")) %>%
+  dplyr::filter(itemcode == "eggs") %>%
+  dplyr::mutate(
+    # A reported non-consumption is zero weekly intake, so the population mean
+    # fallback is used for these households below.
+    quantity_kg = dplyr::if_else(consumed == "no", 0, quantity_kg)
+  ) %>%
+  dplyr::group_by(y4_hhid) %>%
+  dplyr::summarise(
+    recall_weekly_kg = sum(quantity_kg, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  dplyr::left_join(raw$hhsize, by = "y4_hhid")
+
+# Mean weekly per-person egg consumption among households reporting positive
+# egg consumption and known household size.
+national_mean_ppwk <- recall_eggs %>%
+  dplyr::filter(recall_weekly_kg > 0, !is.na(hhsize)) %>%
+  dplyr::summarise(mean_ppwk = mean(recall_weekly_kg / as.numeric(hhsize), na.rm = TRUE)) %>%
+  dplyr::pull(mean_ppwk)
+
+eggs_alloc <- as.data.frame(mass_eggs) %>%
+  dplyr::left_join(recall_eggs, by = "y4_hhid") %>%
+  dplyr::mutate(
+    hhsize = as.numeric(hhsize),
+    weeks_produced = length * 4.3,
+    annualized_recall_kg = recall_weekly_kg * weeks_produced,
+    annualized_mean_kg = national_mean_ppwk * hhsize * 52
+  )
+
+allocate_egg_consumption <- function(annualized_recall_kg, missing, annualized_mean_kg) {
+  # A positive observed recall estimate is used when it fits within production
+  # after sales. A zero recall week uses the historical population-mean fallback.
+  if (!is.na(annualized_recall_kg) && annualized_recall_kg > 0 &&
+      !is.na(missing) && annualized_recall_kg <= missing) {
+    return(list(consumed = annualized_recall_kg, method = "recall-extrapolated"))
+  }
+  if (!is.na(annualized_mean_kg) && !is.na(missing) && annualized_mean_kg <= missing) {
+    return(list(consumed = annualized_mean_kg, method = "mean-imputed"))
+  }
+  if (!is.na(missing) && missing > 0) {
+    return(list(consumed = missing, method = "capped-at-unallocated"))
+  }
+  list(consumed = NA_real_, method = "not-allocated")
+}
+
+egg_allocation <- purrr::pmap_dfr(
+  eggs_alloc[, c("annualized_recall_kg", "missing", "annualized_mean_kg")],
+  allocate_egg_consumption
+)
+
+mass_eggs <- eggs_alloc %>%
+  dplyr::bind_cols(egg_allocation) %>%
+  dplyr::mutate(
+    unallocated = pmax(missing - consumed, 0)
+  )
+
+readr::write_csv(
+  mass_eggs,
+  here::here("data", "processed", "01", "impute", "egg_consumption_allocation.csv")
+)
+
+allocation_failures <- mass_eggs %>% dplyr::filter(is.na(consumed))
+if (nrow(allocation_failures) > 0) {
+  readr::write_csv(
+    allocation_failures,
+    here::here("data", "processed", "01", "impute", "egg_allocation_failures.csv")
+  )
+}
+
+message("Egg consumption allocation methods:")
+print(mass_eggs %>% dplyr::count(method, name = "households"))
 
 saveRDS(mass_eggs, here::here("data", "processed", "01", "impute", "mass_eggs.rds"), compress = TRUE)
 

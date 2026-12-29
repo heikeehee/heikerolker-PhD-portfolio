@@ -38,14 +38,22 @@ To reconcile this, the analysis uses **bootstrapping** — a resampling techniqu
 ## Tools Used
 
 - **R** — primary language for harmonisation and bootstrapping
-- **Python** — translation in progress
-- **SQL** — in progress
+- **Python and SQL** — exploratory translations are parked while the thesis analysis is improved. Revisit them for a later modelling extension only where they add a clear capability or job-relevant example.
+
+## Development Layers
+
+This project is developed in two visibly separate layers so the portfolio shows the progression from thesis work to additional modelling capability:
+
+1. **Chapter 4 thesis improvement:** recover and reproduce the original analysis, improve its reproducibility and validation, and prepare it for possible publication. The original excluded-household list is an inherited input to the baseline. Its provenance and match to the chapter sample must be recorded; reconstructing all historical exclusion steps is not a prerequisite for the first reproduction.
+2. **Modelling extension:** after the thesis baseline is stable, add a distinct question or method relevant to food-system modelling roles. Keep its assumptions, scripts, and outputs separate and explain how it builds on Chapter 4.
+
+The immediate restart steps are in [`DECISIONS_AND_WORKPLAN.md`](../DECISIONS_AND_WORKPLAN.md#chapter-4-restart-plan).
 
 ---
 
 ## Project Status
 
-**In progress.** Scripts are being restructured from original PhD analysis into a documented, reproducible pipeline.
+**Thesis improvement in progress.** The first target is a reproducible Chapter 4 baseline using the original excluded-household list. Additional modelling work and language translations are deferred to a separate extension.
 
 ---
 

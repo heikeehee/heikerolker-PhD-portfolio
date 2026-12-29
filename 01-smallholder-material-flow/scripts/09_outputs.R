@@ -256,7 +256,7 @@ setnafill(meat_full, fill = 0, cols = c("prodproduced", "prodsold", "hides_cons"
 #   y4_hhid, type (large/small ruminants), feed, grazed,
 #   milk_kg, consumed_kg, sold_kg, missing_kg, processed_new_kg, psold_kg
 # mass_eggs key columns (clean/animal_products.R):
-#   y4_hhid, type (poultry), produced, sold, consumed (=0 placeholder), missing, feed, grazed
+#   y4_hhid, type (poultry), produced, sold, consumed, missing, unallocated, feed, grazed
 # =============================================================================
 
 milk_ap <- mass_milk_final[, .(
@@ -273,7 +273,6 @@ milk_ap <- mass_milk_final[, .(
   prodsold   = as.double(psold_kg)# processed milk product sold
 )]
 # 🚩 FLAG [ASSUMPTION]: egg processing = 0 (no egg processing flow modelled yet)
-# 🚩 FLAG [ASSUMPTION]: egg consumed = 0 placeholder — see impute/animal_products.R (A17)
 eggs_ap <- mass_eggs[, .(
   y4_hhid,
   type,

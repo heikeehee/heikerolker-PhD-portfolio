@@ -36,10 +36,10 @@ Missingness is a separate classification. For each affected field, distinguish s
 
 ## Open missing-value decisions
 
-| ID | Field / situation | Current code behavior | Tier | Status | Decision to make |
-|---|---|---|---|---|---|
-| M01 | Recall item/unit has no conversion factor | Converted quantity remains `NA`; the script prints unmatched consumed item/unit combinations and writes a diagnostic CSV. | 2 | Open | Add a defensible factor, use a documented broader category, exclude the quantity, or retain `NA`. Profile unmatched items and quantities after a data run. See `scripts/impute/recall.R`. |
-| M02 | Processed agricultural product has no litre-to-kg factor | `conv` is `NA`, so converted production/input/sales quantities can remain `NA`. Several table entries are intentionally missing. | 2 | Open | Fill only with a traceable source; otherwise retain `NA` and decide how affected records enter downstream totals. Profile each crop/product/unit combination. See `scripts/impute/ag_produce.R`. |
+| ID | Field / situation | Current code behavior | Tier | Status | Decision to make | Action |
+|---|---|---|---|---|---| --- |
+| M01 | Recall item/unit has no conversion factor | Converted quantity remains `NA`; the script prints unmatched consumed item/unit combinations and writes a diagnostic CSV. | 2 | Open | Add a defensible factor, use a documented broader category, exclude the quantity, or retain `NA`. Profile unmatched items and quantities after a data run. See `scripts/impute/recall.R`. | Run script, check csv and complete. |
+| M02 | Processed agricultural product has no litre-to-kg factor | `conv` is `NA`, so converted production/input/sales quantities can remain `NA`. Several table entries are intentionally missing. | 2 | Open | Fill only with a traceable source; otherwise retain `NA` and decide how affected records enter downstream totals. Profile each crop/product/unit combination. See `scripts/impute/ag_produce.R`. | Run script, check csv and complete. |
 | M03 | Livestock type has no matching feed-practice fraction | Feed and grazing estimates remain `NA`; the script prints unmatched animal types. | 2 | Open | Choose a justified surrogate by animal type or keep `NA` and exclude only from feed estimates. Do not replace these with zero by default. See `scripts/impute/animals.R`. |
 | M04 | Crop has no GYGA potential-yield match | Yield gap remains `NA`; unmatched crop IDs are printed. | 3 | Open | Add a documented mapping/reference value, use regional data, or exclude that crop from yield-gap summaries. See `scripts/impute/yield_gap.R`. |
 | M05 | Egg consumption allocation | `consumed = 0` is still an explicit placeholder. Historical allocation logic is cited in an archived Rmd but is not implemented in the current pipeline. | 1 | Open | Recover and validate the source logic or choose another treatment. Confirm whether the required consumption input is available. See `scripts/impute/animal_products.R`. |

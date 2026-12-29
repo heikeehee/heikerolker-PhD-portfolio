@@ -24,7 +24,7 @@
 | A14 | clean/animal_products.R | impute/animal_products.R | Poultry feed fractions (backyard) | @MacLeod.2013 p.107 — SSA averages | Tanzania-specific data not available; flag for sensitivity run |
 | A15 | clean/animal_products.R | impute/animal_products.R | Egg laying rate 45 eggs/hen/year | @MacLeod.2013 p.105 — SSA average | Sensitivity: 30 (low) and 60 (high) eggs/hen/year |
 | A16 | clean/animal_products.R | impute/animal_products.R | FCR 2.3 kg DM / kg eggs | @Alexander.2016 | Sensitivity: 1.8 (low) and 3.0 (high) per @MacLeod.2013 range |
-| A17 | clean/animal_products.R | impute/animal_products.R | Egg consumption via recall data | Placeholder only — logic in archive/04_Animal_products.Rmd lines 565–671 | Implement before stage 3; add consumptionNPS4.dta to 01_load_raw.R |
+| A17 | clean/animal_products.R | impute/animal_products.R | Egg consumption via recall data | Restored in impute/animal_products.R from Git history commit f0df485; household size loaded from consumptionNPS4.dta | Provisional — review production-duration annualization, mean population, and cap assumption |
 | A18 | clean/milk.R | impute/milk.R | Three HH missing milk average filled by inspection | 1001-001 → lo; 1002-001 → midpoint; 2943-001 → sum of dispositions | Flag, needs imputing or exclusion |
 | A19 | clean/milk.R | impute/milk.R | processed = psold when processed \< psold | Volume of processed milk (processed) not recorded only volume of processed & sold (psold) | Processing variable needs to be imputed, include in sensitivity analysis |
 | A20 | clean/milk.R | impute/milk.R | SD = range / 4 | Standard approximation (range ≈ 4σ for normal distribution) | Sensitivity: compare with Beta/PERT distribution for asymmetric uncertainty |
@@ -281,7 +281,7 @@ All 59 items below appear in the raw reference data with no product_type or MFA 
 
 | Priority | Item | Who |
 |----|----|----|
-| 🔴 High | A17: Implement egg consumption allocation (consumptionNPS4.dta missing from pipeline) | Data/code |
+| 🟡 Review | A17: Review restored recall-based egg allocation assumptions | impute/animal_products.R; see docs/ASSUMPTIONS_AND_MISSING_DATA.md M05 |
 | 🔴 High | A10: Confirm whether Alexander.2016 EW includes offal (double-count risk in MFA) | cannot be confirmed, sensitivity analysis |
 | 🔴 High | E03: Confirm codebook meaning of ag3b_01b == 2 | Codebook |
 | 🔴 High | E10: Confirm "crop produces no residue" is a genuine survey category (check double space) | Codebook |

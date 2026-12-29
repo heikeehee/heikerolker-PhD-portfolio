@@ -22,8 +22,7 @@ Data is sourced from the World Bank LSMS-ISA programme (publicly available) and 
 ## Tools
 
 - **R** — primary language for all analysis
-- **Python** — in progress
-- **SQL** — in progress
+- **Python and SQL** — exploratory translations parked; to be used where a later modelling extension adds clear value
 - **Tableau Public** — visualisation and interactive outputs
 
 ---

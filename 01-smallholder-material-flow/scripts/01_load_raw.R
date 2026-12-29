@@ -25,6 +25,10 @@ raw_hh_sec_a   <- read_dta(here::here("data", "raw", "lsms_wave4", "hh_sec_a.dta
 raw_ag_filters  <- read_dta(here::here("data", "raw", "lsms_wave4", "ag_filters.dta"))
 raw_lf_filters  <- read_dta(here::here("data", "raw", "lsms_wave4", "lf_filters.dta"))
 
+# Household size is used by the recall-based egg-consumption allocation.
+raw_hhsize <- read_dta(here::here("data", "raw", "lsms_wave4", "consumptionNPS4.dta")) |>
+  dplyr::select(y4_hhid, hhsize)
+
 # -----------------------------------------------------------------------------
 # CROPS — plot and crop production data (ag_sec sections)
 # Used in: clean/crops.R, impute/yield_gap.R
@@ -139,6 +143,7 @@ ref_cropmap   <- fread(here::here("data", "reference", "residuematch.csv"), head
 raw <- list(
   # --- Household roster (SPINE) ---
   hh_sec_a   = raw_hh_sec_a,
+  hhsize     = raw_hhsize,
   ag_filters  = raw_ag_filters,
   lf_filters = raw_lf_filters,
   # --- LSMS-ISA survey sections ---
