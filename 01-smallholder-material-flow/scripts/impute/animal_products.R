@@ -324,7 +324,11 @@ recall_eggs <- readRDS(here::here("data", "processed", "01", "impute", "recall.r
 # Mean weekly per-person egg consumption among households reporting positive
 # egg consumption and known household size.
 national_mean_ppwk <- recall_eggs %>%
-  dplyr::filter(recall_weekly_kg > 0, !is.na(hhsize)) %>%
+  dplyr::inner_join(
+    as.data.frame(mass_eggs) %>% dplyr::select(y4_hhid, length),
+    by = "y4_hhid"
+  ) %>%
+  dplyr::filter(length > 0, recall_weekly_kg > 0, !is.na(hhsize)) %>%
   dplyr::summarise(mean_ppwk = mean(recall_weekly_kg / as.numeric(hhsize), na.rm = TRUE)) %>%
   dplyr::pull(mean_ppwk)
 
@@ -333,28 +337,45 @@ eggs_alloc <- as.data.frame(mass_eggs) %>%
   dplyr::mutate(
     hhsize = as.numeric(hhsize),
     weeks_produced = length * 4.3,
-    annualized_recall_kg = recall_weekly_kg * weeks_produced,
-    annualized_mean_kg = national_mean_ppwk * hhsize * 52
+    # Match the historical method: both household recall and the national
+    # per-person mean are scaled to the household's egg-production period.
+    recall_during_production_kg = recall_weekly_kg * weeks_produced,
+    mean_during_production_kg = national_mean_ppwk * hhsize * weeks_produced
   )
 
-allocate_egg_consumption <- function(annualized_recall_kg, missing, annualized_mean_kg) {
-  # A positive observed recall estimate is used when it fits within production
-  # after sales. A zero recall week uses the historical population-mean fallback.
-  if (!is.na(annualized_recall_kg) && annualized_recall_kg > 0 &&
-      !is.na(missing) && annualized_recall_kg <= missing) {
-    return(list(consumed = annualized_recall_kg, method = "recall-extrapolated"))
+allocate_egg_consumption <- function(recall_during_production_kg, missing, mean_during_production_kg) {
+  if (is.na(missing)) {
+    return(list(consumed = NA_real_, method = "not-allocated"))
   }
-  if (!is.na(annualized_mean_kg) && !is.na(missing) && annualized_mean_kg <= missing) {
-    return(list(consumed = annualized_mean_kg, method = "mean-imputed"))
+
+  # Port the original three-step rule, including its zero and boundary behavior.
+  consumed <- if (!is.na(recall_during_production_kg) && recall_during_production_kg <= missing) {
+    recall_during_production_kg
+  } else {
+    NA_real_
   }
-  if (!is.na(missing) && missing > 0) {
-    return(list(consumed = missing, method = "capped-at-unallocated"))
+
+  if (missing > 0 && !is.na(mean_during_production_kg) &&
+      missing > mean_during_production_kg && (is.na(consumed) || consumed == 0)) {
+    consumed <- mean_during_production_kg
+    return(list(consumed = consumed, method = "mean-imputed"))
   }
-  list(consumed = NA_real_, method = "not-allocated")
+
+  if ((is.na(consumed) || consumed == 0) && !is.na(mean_during_production_kg) &&
+      missing < mean_during_production_kg) {
+    consumed <- missing
+    return(list(consumed = consumed, method = "capped-at-unallocated"))
+  }
+
+  if (is.na(consumed)) {
+    return(list(consumed = NA_real_, method = "not-allocated"))
+  }
+  method <- if (consumed == 0) "zero-recall-or-boundary" else "recall-extrapolated"
+  list(consumed = consumed, method = method)
 }
 
 egg_allocation <- purrr::pmap_dfr(
-  eggs_alloc[, c("annualized_recall_kg", "missing", "annualized_mean_kg")],
+  eggs_alloc[, c("recall_during_production_kg", "missing", "mean_during_production_kg")],
   allocate_egg_consumption
 )
 
