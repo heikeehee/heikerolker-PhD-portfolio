@@ -44,7 +44,7 @@ Because many of the conversion factors used in this pipeline (processing yields,
 
 ## Project Status
 
-**R pipeline implemented; review in progress.** The assumptions and missing-data register contains the current review queue and known limitations. Python and SQL files are exploratory translations, not maintained equivalents of the R pipeline.
+**R pipeline implemented; review in progress.** Follow the numbered [Project 01 review queue](docs/ASSUMPTIONS_AND_MISSING_DATA.md#authoritative-review-queue) for status and next steps. The full pipeline rerun completed on 2026-12-30; its warning inventory is in the [run note](docs/PROJECT01_PIPELINE_RUN_2026-12-30.md). Python and SQL files are exploratory translations, not maintained equivalents of the R pipeline.
 
 ---
 

@@ -2,6 +2,13 @@
 
 This file gathers explicit TODOs and substantial unfinished work recorded in the repository, plus gaps identified while reviewing it. It is an index for follow-up, not a claim that every item remains open. Items marked **Verify** should be checked against the latest analysis, because some planning documents predate the current branch.
 
+## Where to follow the work
+
+- **Project 01 task-by-task status:** use the [authoritative review queue](01-smallholder-material-flow/docs/ASSUMPTIONS_AND_MISSING_DATA.md#authoritative-review-queue). Its Q01–Q11 IDs are the working sequence.
+- **Portfolio and cross-project decisions:** use the decisions and project notes in this file. They link back to Project 01 instead of maintaining a second Project 01 checklist.
+
+Current Project 01 position: Q01 is complete. The 2026-12-30 pipeline run and its 13 captured warnings are documented in the [run note](01-smallholder-material-flow/docs/PROJECT01_PIPELINE_RUN_2026-12-30.md). Continue with Q02–Q03, followed by Q04–Q05.
+
 ## Notes & priorities
 Key additional research question
 
