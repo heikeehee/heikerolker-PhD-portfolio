@@ -2,7 +2,7 @@
 
 Portfolio translation of core pipeline steps from R.
 R scripts are the source of truth for methodology, assumptions, and flags.
-See scripts/ for full documented R pipeline and backlog.md for known limitations.
+See `../docs/ASSUMPTIONS_AND_MISSING_DATA.md` for current decisions and limitations.
 
 ## Mapping to R scripts
 | Python file | R equivalent |

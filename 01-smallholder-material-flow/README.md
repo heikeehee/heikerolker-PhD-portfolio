@@ -37,15 +37,14 @@ Because many of the conversion factors used in this pipeline (processing yields,
 
 ## Tools Used
 
-- **SQL** — in progress
 - **R** — primary language for data cleaning, pipeline construction, and Monte Carlo simulation
-- **Python** — translation in progress
+- **Python and SQL** — exploratory translations, parked while the R analysis is reviewed
 
 ---
 
 ## Project Status
 
-**Complete.** R pipeline is fully documented and reproducible. Python translation of core analytical steps and SQL translation of key data wrangling steps are included. See `backlog.md` for known limitations and planned improvements.
+**R pipeline implemented; review in progress.** The assumptions and missing-data register contains the current review queue and known limitations. Python and SQL files are exploratory translations, not maintained equivalents of the R pipeline.
 
 ---
 

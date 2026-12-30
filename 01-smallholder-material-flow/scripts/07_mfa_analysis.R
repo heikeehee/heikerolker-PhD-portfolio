@@ -31,7 +31,7 @@ mfa_data <- mfa_input |>
   # Remove rows that are all-NA or all-zero (non-producing households)
   # 🚩 FLAG [ASSUMPTION]: rows with all-zero numeric values are retained in MFA.
   # If excluded, MFA may not represent the full population. See backlog B01 (imputation
-  # sensitivity) in 08_uncertainty.R and backlog.md.
+  # sensitivity) in 08_uncertainty.R and review queue Q04.
   filter(!if_all(where(is.numeric), ~ is.na(.)))
 
 # =============================================================================

@@ -2,6 +2,8 @@
 # Smallholder Material Flow Analysis
 # Last updated: 2026-05-06
 
+> Historical notes and planning snapshot. Current Project 01 actions and statuses are maintained only in [`ASSUMPTIONS_AND_MISSING_DATA.md`](ASSUMPTIONS_AND_MISSING_DATA.md#authoritative-review-queue). Older backlog and publication sections below are not current status.
+
 ---
 
 ## What Was Built — Complete Inventory
@@ -143,7 +145,7 @@ This is a known methodological limitation — see `backlog.md B01`.
 
 ---
 
-## Full Backlog — All Items
+## Historical backlog snapshot — not current status
 
 ### B01 — Imputation sensitivity analysis ⚠️ CROSS-PROJECT
 **Priority:** High (methodological) | **Affects:** Projects 01, 02, 03
@@ -177,7 +179,7 @@ Also: processing waste currently assumed zero — add 2–3% moisture/spillage l
 
 ### B06 — Unclassified items in item_groups.csv
 **Priority:** Low | **Affects:** Projects 01, 03
-~40 items have no MFA group. Confirm which appear in households.rds.
+~40 items have no MFA group (historical estimate; superseded by the current run's 59 unclassified and 62 total without an MFA group). Confirm which appear in households.rds.
 Assign groups or document exclusion rationale for each.
 
 ### B07 — item_groups.csv master file structure
@@ -233,7 +235,7 @@ Recommended: option 1 or 3 for speed. Tableau Sankey is fiddly — only worth it
 
 ---
 
-## Projects Remaining
+## Historical project-status snapshot — not current status
 
 | Project | Status | Next action |
 |---|---|---|

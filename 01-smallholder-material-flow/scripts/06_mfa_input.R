@@ -420,8 +420,8 @@ mfa_input_mfa <- mfa_input |>
 
 # =============================================================================
 # SECTION 13: ITEM GROUPS — unclassified diagnostics
-# 🚩 FLAG [ASSUMPTION]: items with classified = FALSE are excluded from MFA input matrix.
-# List them in message() below. See FLAGS_REVIEW.md EX02.
+# 🚩 FLAG [ASSUMPTION]: items without an MFA group are excluded from the input matrix.
+# List them in message() below. See review queue Q09 / register P05.
 # =============================================================================
 
 # Get items in the MFA matrix (column names minus y4_hhid and structural cols)
@@ -444,7 +444,7 @@ if (nrow(unclassified_items) > 0) {
           paste(preview, collapse = ", "), suffix)
 }
 # 🚩 FLAG [EXCLUSION]: unclassified items excluded from MFA — profile in 05_exclusions_audit.R
-# See also FLAGS_REVIEW.md EX02.
+# See review queue Q09 / register P05.
 
 # =============================================================================
 # SECTION 14: y4_hhid RETENTION POLICY

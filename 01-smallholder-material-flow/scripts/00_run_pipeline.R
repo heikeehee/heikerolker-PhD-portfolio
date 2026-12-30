@@ -103,7 +103,7 @@ source(here::here("01-smallholder-material-flow", "scripts", "09_outputs.R"))
 # NOTE: Survey weighting — two candidate scripts archived (06.1_Survey_weighting.R
 # and 0x_Weighting.R). One canonical weighting script must be selected and integrated
 # before publishing final results. See scripts/archive/README_archive.md for details.
-# See backlog.md B04.
+# See docs/ASSUMPTIONS_AND_MISSING_DATA.md Q09.
 # =============================================================================
 
 message("00_run_pipeline.R: All stages complete.")

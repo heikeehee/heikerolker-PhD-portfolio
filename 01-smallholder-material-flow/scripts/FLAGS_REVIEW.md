@@ -1,6 +1,6 @@
 # Historical assumptions and exclusions review log — Project 01
 
-> **Working source of truth:** [`../docs/ASSUMPTIONS_AND_MISSING_DATA.md`](../docs/ASSUMPTIONS_AND_MISSING_DATA.md). This file records the earlier review and retains useful historical exclusion and analysis notes, but its assumption IDs and script paths predate the clean/impute refactor. Use the linked register for current decisions and statuses; update this historical log only when preserving context that is not represented there.
+> **Historical review log.** Its IDs, script paths, and action statuses predate the clean/impute refactor and are not an active checklist. Current status and next steps live in the [authoritative review queue and register](../docs/ASSUMPTIONS_AND_MISSING_DATA.md#authoritative-review-queue). Keep this file for provenance and historical detail; do not maintain its old action tables as a second backlog.
 
 ------------------------------------------------------------------------
 
@@ -277,7 +277,9 @@ All 59 items below appear in the raw reference data with no product_type or MFA 
 
 ------------------------------------------------------------------------
 
-## Priority decisions before Stage 4 (05_exclusions_audit.R)
+## Historical priority decisions (not active)
+
+The table below is retained as a snapshot only. Use the authoritative review queue linked above for current status.
 
 | Priority | Item | Who |
 |----|----|----|

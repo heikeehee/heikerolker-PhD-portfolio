@@ -2,6 +2,26 @@
 
 This is the working register for analytical assumptions and missing-value decisions in Project 01. Use it to decide what the pipeline should do. After a decision is made, update the script and add the register ID beside the implemented rule. Keep affected-record counts out of this file until a pipeline run produces them.
 
+## Authoritative review queue
+
+This is the single active work list for Project 01. The detailed tables below define the assumptions and evidence behind each item; this queue sets the current priority and status. Historical `backlog.md`, `FLAGS_REVIEW.md`, and session notes are context only. Do not maintain a second status list in those files.
+
+| Queue ID | Priority | Open work | Linked register / legacy IDs | Status |
+|---|---|---|---|---|
+| Q01 | High | Rerun the full pipeline from the documented Wave 4 inputs; refresh run metadata and diagnostics for conversions, animal matches, yield-gap matches, egg allocation, exclusions, household joins, and MFA. | M01–M07, P08; B09; E_roster_dup, E_roster_nomatch | Run complete; inspect 13 R warnings |
+| Q02 | High | Profile missingness and `na.rm = TRUE` effects field by field; confirm structural-zero gateways and participation flags against survey definitions. | S01–S05; B02; E01, E04, E08; E_sz_* | Open |
+| Q03 | High | Review exclusions and reporting alignment: crop/destination anti-joins, area fallback, milk plausibility thresholds, residue response, and mass-balance threshold; document counts and codebook evidence. | E02, E03, E05–E10; P03; EX01; E_crops_no_dest, E_dest_no_crops; B09 | Open |
+| Q04 | High | Compare excluded and included households, then run a labelled imputation sensitivity through MFA and report whether factor scores or conclusions change; carry the limitation into Projects 02 and 03. | B01; P1-01 | Open |
+| Q05 | High | Validate egg-consumption cross-reference against the original code and derive/report a range across explicit recall, household-size, production-period, and production-cap assumptions. | M05; historical A17 | Open |
+| Q06 | Medium | Resolve unmatched recall/product conversion factors, unsupported animal feed fractions, and missing yield-gap mappings; profile affected records before selecting mappings or exclusions. | M01–M04; A01, A06 | Open |
+| Q07 | Medium | Review animal-product and feed assumptions with possible substantive effects, including edible-weight/offal overlap, tethering definition, egg/feed factors, and milk/feed factors. Keep the mixed feed-unit limitation visible in reporting. | A10–A16, A21, A29–A36; U03–U05; B08 | Open; B08 is a documented data limitation |
+| Q08 | Medium | Test processed-crop extraction rates and nonzero processing loss; verify the survey input unit and document unsupported-rate fallbacks and anti-double-counting rules. | A07–A09, A24–A28; PC01–PC14; U03; B05 | Open |
+| Q09 | Medium | Confirm reference coverage and classification, then review MFA specification, missing-value handling, survey weights, and uncertainty ranges against the thesis analysis. | R01–R02; EX02; A37–A45; P01–P06; B04, B06 | Open |
+| Q10 | Low | Reconcile remaining source/correction assumptions and publication details; validate Sankey processing allocations and update README claims/output links to match artifacts actually delivered. | A02–A05, A08, A12–A13, A17–A20, A22–A23; P07, P09; U01–U02; B03 | Open |
+| Q11 | Deferred | Consider a shared cross-project item-group reference only after Projects 01–03 stabilize. | B07 | Deferred |
+
+Queue IDs are stable references for the work, while the M/S/A/P IDs below identify individual analytical decisions. Mark a queue item complete only when its evidence, code change (if needed), and refreshed diagnostic are recorded here.
+
 ## How to work through the register
 
 1. Review the **Open missing-value decisions** first. These cases determine whether a missing value should stay missing, be derived, be set to zero, or cause a record to be excluded.
@@ -42,7 +62,7 @@ Missingness is a separate classification. For each affected field, distinguish s
 | M02 | Processed agricultural product has no litre-to-kg factor | `conv` is `NA`, so converted production/input/sales quantities can remain `NA`. Several table entries are intentionally missing. | 2 | Open | Fill only with a traceable source; otherwise retain `NA` and decide how affected records enter downstream totals. Profile each crop/product/unit combination. See `scripts/impute/ag_produce.R`. | Run script, check csv and complete. |
 | M03 | Livestock type has no matching feed-practice fraction | Feed and grazing estimates remain `NA`; the script prints unmatched animal types. | 2 | Open | Choose a justified surrogate by animal type or keep `NA` and exclude only from feed estimates. Do not replace these with zero by default. See `scripts/impute/animals.R`. |
 | M04 | Crop has no GYGA potential-yield match | Yield gap remains `NA`; unmatched crop IDs are printed. | 3 | Open | Add a documented mapping/reference value, use regional data, or exclude that crop from yield-gap summaries. See `scripts/impute/yield_gap.R`. |
-| M05 | Egg consumption allocation | `impute/animal_products.R` allocates unallocated egg production using the supplied historical recall method: household weekly recall scaled to the egg-production period, then the mean per-person weekly recall among egg-producing consumers, also scaled to that period; estimates are capped by unallocated production. | 1 | Provisional | Validate the port against the original code and data definitions, especially recall units, production duration, the reference population, and the cap. Keep missing household size or non-positive production duration visible in diagnostics. See `scripts/impute/animal_products.R`. |
+| M05 | Egg consumption allocation | `impute/animal_products.R` applies the supplied historical recall rule: household weekly recall is scaled to the egg-production period; if it does not fit the remaining production, the mean per-person weekly recall among egg-producing consumers is scaled to that period, with the remaining amount used under the original conditions. Where sales exceed production, the current rule can assign negative consumption. | 1 | Provisional | Validate the port and data definitions; resolve `sold > produced` records; then derive a range across the internal recall/production cross-reference assumptions. Keep missing household size or non-positive production duration visible in diagnostics. See `scripts/impute/animal_products.R`. |
 | M06 | Household owns cattle but household milk total is `NA` | The household builder preserves `NA`; it does not infer milk production for an owner. MFA later applies column-mean imputation to numeric `NA`s. | 1/analysis | Open | Decide whether to impute at household level, exclude from the MFA fit, or retain `NA` and use a missing-data method. See `scripts/04_build_households.R` and `scripts/07_mfa_analysis.R`. |
 | M07 | Household owns poultry but egg production is `NA` | The household builder preserves `NA`; MFA later applies column-mean imputation. | 1/analysis | Open | Decide whether to infer production, exclude from the MFA fit, or retain `NA` and use a missing-data method. Egg consumption allocation (M05) is a related but distinct issue. |
 | M08 | Missing values entering MFA | `07_mfa_analysis.R` replaces numeric `NA`s with their column mean before MFA; the code itself flags this as a bias-prone fallback. | Analysis | Open | Decide whether mean imputation is acceptable, use `missMDA::imputeMFA()`, or define another complete-case/sensitivity approach. Document the population and variables affected. |
@@ -86,7 +106,7 @@ These are not all missing-value imputation decisions, but they determine values 
 | A21 | Milk feed fractions and FCR | Feed shares use literature values; milk feed need uses 0.7 kg DM per kg milk for both ruminant groups. | 2 | Provisional — review shared fractions and possible species-specific FCRs. |
 | A22 | Household 8659-001 maize consumption | Consumption is corrected to 480 as a record-specific fix. | 1 | Provisional — verify against raw records and retain an auditable correction. |
 | A23 | Crop residue estimate | FAOSTAT residue-to-product and dry-matter factors estimate residue flows; country-level values are used. | 2 | Provisional — assess crop matches and retain the ±20% RPR sensitivity. |
-| A24 | Processing extraction rates | Crop-specific literature rates split processing input into product and by-product. | 2 | Provisional — review source coverage; see `scripts/backlog.md` B05 and the rate table in `scripts/impute/processed_crops.R`. |
+| A24 | Processing extraction rates | Crop-specific literature rates split processing input into product and by-product. | 2 | Provisional — review source coverage in Q08 and the rate table in `scripts/impute/processed_crops.R`. |
 | A25 | No extraction-rate match | Crops absent from the table are treated as 100% product, with zero by-product. | 2 | Provisional — identify affected crops and decide whether this fallback is defensible. |
 | A26 | Processing input field | Survey `input` is treated as volume sent to processing. | 1 | Provisional — survey has no transit-loss measure; document the limitation. |
 | A27 | Processing mass balance | Product plus by-product equals input; processing waste is zero. | 2 | Provisional — assess a waste sensitivity case. |
@@ -123,26 +143,33 @@ These affect the analysis but are not record-level imputations. Keep them here s
 | P06 | Survey weighting | Canonical weighting approach is not selected. | Open — reconcile archived weighting scripts before final estimates. |
 | P07 | Sankey and factor-map presentation | Primary factor map uses dimensions 1×2; Sankey categories are collapsed to crops/trees in places. | Provisional — review after scree plot and confirm required portfolio/thesis detail. |
 | P08 | Crop mass-balance check and processing | `06_mfa_input.R` skips its crop balance check because `mass_crops` has no `processing` column. | Open — decide whether to join a crop-level processing input or report a balance check that excludes the processing node. |
+| P09 | Sankey processed-product allocation | `09_outputs.R` assigns all extracted product to `prodsold`, sets `prodconsumed = 0`, and routes all by-product to the waste node. | Provisional — cross-reference `mass_agprod.rds` and the source survey fields; label the Sankey allocation as an assumption until product destinations are supported. |
 
 ## Record counts and diagnostics
 
-Pipeline run: **2026-12-24**, using files in `data/raw/lsms_wave4/`. Counts below describe this run and should be refreshed after changes to the inputs or rules.
+Completed pipeline run: **2026-12-30**, R **4.5.2**, using the 75 `.dta` files in `data/raw/lsms_wave4/` and the checked-in reference tables. The full pipeline completed and regenerated the household, MFA, uncertainty, table, and figure outputs. The run reported 13 R warnings; their individual messages were not captured, so Q01 remains open for warning review.
 
-| ID | Observed in this run | Implication |
-|---|---|---|
-| M01 | 6 consumed item/unit combinations lacked recall conversion factors; each combination had 1 record. | These 6 conversions remain unresolved; the unmatched items are printed by `impute/recall.R`. |
-| M02 | Saved `mass_agprod.rds` had no missing values in its numeric output fields. | The conversion reference still contains NA factors; inspect whether any records use those factors before closing this decision. |
-| M03 | 15 animal-type records lacked a feed-fraction match: large ruminants 5, other animals 4, poultry 3, small ruminants 2, pigs 1. | Feed estimates remain NA for these records; keep the no-match choice open. |
-| M04 | 9,867 yield-gap rows had missing potential yield across 37 crop-ID values (including missing crop ID). | Missing reference coverage affects a material number of rows; decide whether to map, retain NA, or exclude. |
-| M05 | The 2026-12-24 run record reported all 1,363 egg records had `consumed = 0`. | This predates or conflicts with the allocation code now present in `impute/animal_products.R`; treat it as a stale run diagnostic, not current behavior. Refresh the allocation-method counts and failure records after rerunning the current pipeline. |
-| M06–M07 | The household builder reported 0 households with cattle/poultry ownership and missing household milk/egg totals. | Household aggregates were complete for these guards in this run; keep the rule documented for future runs. |
-| A25 | 119 processed-crop rows had no extraction rate and were treated as 100% product. The crops were bulrush millet, cashew nut, coffee, finger millet, groundnut, palm oil, and sweet potatoes. | Review this fallback and consider adding only supported rates. |
-| P08 | Crop mass-balance check was skipped because `mass_crops` had no `processing` column. | Processing input is not currently verified in this check. |
+| Check | 2026-12-24 recorded baseline | 2026-12-30 completed run | Comparison / next action |
+|---|---|---|---|
+| Household sample | 3,352 | 3,352; 0 dropped from the 3,352-household spine | Same headline sample size. |
+| MFA input | 25 variables | 3,352 × 25 | Same headline input shape. |
+| MFA dimensions | 5 | 5; variance explained: 15.2%, 12.3%, 10.6%, 8.5%, 7.7% (54.3% cumulative) | Same dimension count. The old record does not preserve variance values for direct comparison. |
+| Monte Carlo | 1,000/1,000 succeeded | 1,000/1,000 succeeded | Same iteration success count. Historical factor-score draws are not preserved for interval-by-interval comparison. |
+| M01 recall conversions | 6 consumed item/unit combinations, 1 record each | 1 nonzero consumed record with an unmapped unit; 7 nonzero consumed records have a missing source unit | Different diagnostic definitions/output; review the seven missing-unit records and the one unmapped unit before deciding whether any can be converted. |
+| M02 processed-product numeric outputs | No missing numeric values in `mass_agprod.rds` | 0 numeric missing values across 2,439 rows | Same result for this run; missing conversion-table entries still need use-by-record review. |
+| M03 animal feed fractions | 15 unmatched animal-type records | 15 unmatched records | Same counts; keep unsupported types visible and do not default to zero. |
+| M04 yield-gap coverage | 9,867 rows with missing potential yield across 37 crop IDs | 9,867 missing potential yields across 37 crop IDs; 9,868 missing yield-gap values; 11 negative yield gaps | Reference gap count is unchanged; negative yield gaps remain a separate review item. |
+| M05 egg consumption | All 1,363 records reported as `consumed = 0` | 1,363 records: 150 recall-extrapolated, 344 mean-imputed, 528 assigned the unallocated amount, 3 zero/boundary, 338 not allocated | The new code materially changes this result. Seven of the 528 “capped” values are negative because sold quantity exceeds production; those are not valid consumption estimates and need handling in Q05. The old record contains no saved row-level results for direct comparison. |
+| M06–M07 household guards | 0 households with ownership and missing milk/egg totals | 0 households for either guard | Same count. |
+| Processing fallback | 119 rows treated as 100% product for seven crops | Same 119 rows and seven crops | Same; extraction-rate sensitivity and processing-loss assumptions remain open. |
+| Crop/destination alignment | Not recorded | 45 crop records without a destination match; 6 destination records without a crop match | Profile these records and add interpretation to the methods notes. |
+| Reference grouping | ~59 unclassified items in backlog; current run not recorded | 59 items marked unclassified; 62 items total lack an MFA group (59 unclassified + 3 partially classified) | Count discrepancy reconciled; profile the 62 against analysis records before assigning or excluding. |
+| Crop mass balance | Check skipped | Check skipped because `mass_crops` has no crop-level `processing` input | P08 remains open. |
 
-The run retained 3,352 households and 25 MFA input variables. MFA retained five dimensions; all 1,000 uncertainty iterations succeeded. The pipeline completed, with the P08 warning above.
+The recorded 2026-12-24 summary supports comparison of headline counts only. Earlier generated data files are gitignored and were overwritten by the current run, so exact prior MFA coordinates, uncertainty intervals, and row-level egg allocations are unavailable. The 2026-12-30 pipeline completed once; a later warning-capture rerun was interrupted after MFA and is not counted as a completed run.
 
 ## Related documentation
 
 - `scripts/impute/README.md` — tier definitions and script placement.
-- `scripts/FLAGS_REVIEW.md` — historical detailed review log; reconcile or archive after this register is reviewed.
-- `scripts/backlog.md` — project-level sensitivity and publication backlog.
+- `scripts/FLAGS_REVIEW.md` — historical detail and provenance; not an active checklist.
+- `scripts/backlog.md` — pointer to this register's authoritative queue.

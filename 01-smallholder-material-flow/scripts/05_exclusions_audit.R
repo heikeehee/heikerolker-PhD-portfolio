@@ -405,4 +405,4 @@ saveRDS(exclusion_summary,
         compress = TRUE)
 
 message("05_exclusions_audit.R: exclusions_summary.rds saved.")
-# 🚩 FLAG [BACKLOG]: systematic exclusion patterns not yet tested — see backlog.md B01
+# 🚩 FLAG [REVIEW QUEUE Q04]: systematic exclusion/imputation sensitivity remains open.

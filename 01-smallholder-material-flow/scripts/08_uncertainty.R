@@ -7,7 +7,7 @@
 # OUTPUT:  data/processed/uncertainty_results.rds
 #
 # BACKLOG: Imputation sensitivity analysis (excluded vs imputed households)
-# not yet implemented — see FLAGS_REVIEW.md and backlog.md
+# not yet implemented — see authoritative review queue Q04 in docs/ASSUMPTIONS_AND_MISSING_DATA.md
 # This is a known methodological limitation carried forward from the thesis.
 # When revisited: run MFA twice (exclusions as-is vs imputed dataset) and
 # report whether conclusions change. Affects projects 02 and 03 downstream.
@@ -48,7 +48,7 @@ mc_seed <- 2024
 # 🚩 FLAG [ASSUMPTION]: parameter range for milk_density = [1.02, 1.04]
 # Central value 1.03 kg/litre (clean/milk.R). Range ±0.01 based on published
 # variation in fresh whole milk density (FAO conventions; Codex Alimentarius).
-# B03 in backlog.md — confirm against LSMS-ISA documentation.
+# Q10 / A29 in docs/ASSUMPTIONS_AND_MISSING_DATA.md — confirm the density source.
 milk_density_range <- c(low = 1.02, mid = 1.03, high = 1.04)
 
 # Crop loss rate uncertainty

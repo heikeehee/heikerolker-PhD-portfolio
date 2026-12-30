@@ -8,7 +8,7 @@
 # ASSUMPTIONS: all extraction rates below are literature-derived.
 # None are verifiable from LSMS-ISA survey data.
 # Source column indicates literature reference where known.
-# All rates flagged for sensitivity analysis — see backlog.md B05
+# All rates flagged for sensitivity analysis — see review queue Q08.
 # =============================================================================
 
 source(here::here("01-smallholder-material-flow", "scripts", "packages.R"))

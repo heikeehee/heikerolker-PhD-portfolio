@@ -73,40 +73,13 @@ R remains the working language for improving the thesis analysis. Python and SQL
 | D02 | Which Project 02 files are canonical among the multiple Chapter 4 Rmd/Qmd and overlapping numbered scripts? | There are 24 newly added files, with duplicate/alternate chapter documents and mixed naming conventions. | Compare versions, designate one entry point, and label/archive superseded drafts. |
 | D03 | How should Project 02 carry Project 01's exclusion and imputation uncertainty (backlog B01)? | Project 01 notes explicitly flag downstream bias risk in Projects 02 and 03. | For the Chapter 4 thesis baseline, use and document the original excluded-household list. Later decide whether to audit or vary the exclusion process as a labelled sensitivity analysis; do not silently change the baseline sample. |
 | D04 | Which data files are required for Chapter 4, and how should collaborators obtain them? | Chapter documents reference paths such as `data/c4/...` and `2_data/final/...`; these data are absent from this checkout. | Inventory every input, document source/access/placement, and make paths project-root relative. |
-| D05 | Is Project 01's published/release checklist still open, and which outputs should be published? | Session notes include a pipeline rerun, README update, gitignore/output decision, and Tableau/HTML Sankey choice; current README status conflicts with those tasks. | Verify each item and close or retain it explicitly. |
-| D06 | Which version of the Project 01 backlog is authoritative? | `scripts/backlog.md` has B01–B08; `docs/session_notes.md` additionally has B09 and more detailed items. Some descriptions/counts differ. | Consolidate IDs, counts, priorities, and status in one backlog; link the other document to it. |
+| D05 | Is Project 01's published/release checklist still open, and which outputs should be published? | The README now says the R pipeline is implemented and review is in progress; the session-notes publication items remain a historical snapshot. | Resolve the remaining output, Sankey link, and release wording decisions through Project 01 queue Q10. |
+| D06 | Which version of the Project 01 backlog is authoritative? | Previously, `scripts/backlog.md`, the assumptions register, and historical review notes duplicated actions with conflicting counts and statuses. | **Resolved:** `01-smallholder-material-flow/docs/ASSUMPTIONS_AND_MISSING_DATA.md` now holds the single active review queue; `scripts/backlog.md` is a pointer and `FLAGS_REVIEW.md` / session notes are historical context. |
 | D07 | What are the intended scope and sequence for Projects 03 and 04? | Both READMEs say “In progress,” but their scripts folders contain only `.gitkeep` in this branch. Older session notes say 03 follows 02 and 04 follows 03. | Confirm dependency order and define a first deliverable for each project. |
 
-## Project 01 — recorded work and open items
+## Project 01 — current review queue
 
-The Project 01 README describes the R pipeline as complete and the project as ready to publish. The following items are still explicitly recorded in backlog or session documentation. **Verify** means the current code/data state has not been re-audited here.
-
-| ID | Priority in source | Work / gap | Status from repo notes | Source |
-|---|---|---|---|---|
-| P1-01 / B01 | High | Profile excluded vs included households; add imputation as a sensitivity case; rerun MFA and compare factor scores/conclusions. Flag effects in Projects 02 and 03. | Explicitly open; cross-project methodological limitation. | `01-smallholder-material-flow/scripts/backlog.md`; `docs/session_notes.md` |
-| P1-02 / B02 | Medium | Review `na.rm = TRUE` uses in household construction and confirm structural zeros vs missing values. | Open in backlog; verify against current pipeline. | `scripts/backlog.md` |
-| P1-03 / B03 | Low | Confirm milk density assumption (1.03 kg/L) against codebook or authoritative convention. | Open in backlog; another review log says a conversion was applied. Reconcile evidence before closing. | `scripts/backlog.md`; `scripts/FLAGS_REVIEW.md` |
-| P1-04 / B04 | Medium | Review and consolidate the two archived weighting scripts into one canonical approach if needed for academic results. | Open in backlog. | `scripts/backlog.md` |
-| P1-05 / B05 | Medium | Sensitivity-run processed-crop extraction rates (±10%); assess effect of assumed zero processing loss. | Open in backlog/session notes. | `scripts/backlog.md`; `docs/session_notes.md` |
-| P1-06 / B06 | Low | Identify unclassified items present in analysis data; assign MFA groups or document exclusions. | Open; item count differs across files (~59 vs ~40), so establish the current count. | `scripts/backlog.md`; `docs/session_notes.md` |
-| P1-07 / B07 | Low/post-portfolio | Decide whether to create one master item-group reference table with project-specific inclusion flags. | Explicitly deferred. | `scripts/backlog.md` |
-| P1-08 / B08 | Low | Feed quantities mix fresh-weight crop feed and dry-matter animal feed; do not report the sum as dry matter. Revisit only if data supports conversion. | Limitation documented; not actionable with current survey detail. | `scripts/backlog.md`; `scripts/FLAGS_REVIEW.md` |
-| P1-09 / B09 | Medium | Run crop-to-destination anti-join profiling; report counts and determine whether misalignment is systematic or expected reporting behaviour. | Present in session notes, absent from the shorter public backlog; verify whether completed. | `docs/session_notes.md` |
-| P1-10 | High in review log | Validate the recall-based egg-consumption allocation against the original code supplied for Project 01. | Allocation is implemented in `scripts/impute/animal_products.R`; the 2026-12-24 register counts conflict with that implementation and need a fresh run. | `scripts/impute/animal_products.R`; `scripts/FLAGS_REVIEW.md` |
-| P1-11 | High in review log | Confirm whether Alexander et al. edible weight includes offal to avoid double counting, or quantify via sensitivity analysis. | Explicitly unresolved in review log. | `scripts/FLAGS_REVIEW.md` |
-| P1-12 | High in review log | Check codebook definitions for `ag3b_01b == 2` and the “crop produces no residue” response category. | Explicitly unresolved in review log. | `scripts/FLAGS_REVIEW.md` |
-| P1-13 | Medium in review log | Resolve missing item density/conversion factors and profile their effect; confirm tethering definition; consolidate duplicate feed fraction tables. | Explicitly listed as actions; verify if subsequently resolved. | `scripts/FLAGS_REVIEW.md` |
-| P1-14 | Medium in review log | Profile crop/destination misalignment, `na.rm` impact, and household-spine completeness against the sample frame where data permits. | Explicitly listed; overlaps B01/B09 and needs deduplication. | `scripts/FLAGS_REVIEW.md` |
-| P1-15 | Open code decision | For animal types without an FAO feed-fraction match, decide whether to use a surrogate or leave feed as NA; report affected types/records. | Code asks for a decision. | `scripts/impute/animals.R` |
-| P1-16 | Small publication TODOs | Confirm `arrow` install note; decide whether HTML outputs belong in repo; rerun pipeline from scratch; update README status; add Tableau/HTML Sankey link; confirm exclusion audit runs with required `households.rds`. | All unchecked in session notes; verify current state before action. | `docs/session_notes.md` |
-
-### Project 01 sequence proposed by the recorded work
-
-1. Reconcile the branch with the later Project 01 work on `main`; resolve conflicts and identify the current pipeline.
-2. Verify P1-10 through P1-16 high-priority methodological/code decisions and reconcile the review log with the backlog. For P1-10, compare the current recall-based allocation with the original code and refresh its run diagnostics.
-3. Decide scope for B01 and run exclusion/imputation sensitivity if included in the release.
-4. Run and document the outstanding audits/sensitivity analyses (B02–B06, B09, and overlapping review-log items).
-5. Complete only the publication checklist items that remain applicable; update README claims to match delivered artifacts.
+Project 01 work and status are maintained in the [authoritative review queue](01-smallholder-material-flow/docs/ASSUMPTIONS_AND_MISSING_DATA.md#authoritative-review-queue). This workplan does not duplicate its item list. The immediate sequence is baseline refresh (Q01), data/missingness and exclusion audits (Q02–Q03), exclusion/imputation sensitivity and egg cross-reference (Q04–Q05), then the remaining assumptions, MFA, and release decisions (Q06–Q11).
 
 ## Project 02 — Chapter 4 work in progress
 

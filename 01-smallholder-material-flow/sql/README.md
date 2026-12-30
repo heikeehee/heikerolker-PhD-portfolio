@@ -1,6 +1,6 @@
 # SQL Translation — Project 01
 
-Portfolio demonstration of key data wrangling steps in SQL. R scripts are the source of truth — see scripts/ for full methodology. Assumptions and flags: see R equivalent scripts and backlog.md.
+Portfolio demonstration of key data wrangling steps in SQL. R scripts are the source of truth — see scripts/ for full methodology. Current assumptions and review items: see `../docs/ASSUMPTIONS_AND_MISSING_DATA.md`.
 
 ## Mapping to R scripts
 
